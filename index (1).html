@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Thi Đua - Trường THCS Phan Bội Châu (2026 - 2027)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- SheetJS for native Excel (.xlsx) export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Firebase SDK (App & Realtime Database Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        edu: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#172554',
+                            950: '#0a2558',
+                        },
+                        tealAccent: {
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                        },
+                        goldAccent: {
+                            300: '#fde047',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .school-banner-bg {
+            background: linear-gradient(90deg, #072159 0%, #0b3384 35%, #0e3e9c 70%, #09296b 100%);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header & School Banner -->
+    <header class="school-banner-bg text-white shadow-lg sticky top-0 z-30 border-b-[3px] border-[#d32f2f]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                
+                <!-- Left: School Emblem Logo + Title Block -->
+                <div class="flex items-center gap-3.5 sm:gap-5">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-0.5 border-[3px] border-[#facc15] shadow-md shrink-0 flex items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 200 200" class="w-full h-full">
+                            <circle cx="100" cy="100" r="96" fill="#ffffff" stroke="#1d4ed8" stroke-width="5"/>
+                            <circle cx="100" cy="100" r="65" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+                            <defs>
+                                <path id="topArc" d="M 28,100 A 72,72 0 1,1 172,100" />
+                            </defs>
+                            <text fill="#1e3a8a" font-size="13.5" font-weight="800" letter-spacing="0.6">
+                                <textPath href="#topArc" startOffset="50%" text-anchor="middle">
+                                    TRƯỜNG TRUNG HỌC CƠ SỞ
+                                </textPath>
+                            </text>
+                            <path d="M100 46 C93 56, 92 64, 100 70 C108 64, 107 56, 100 46 Z" fill="#dc2626"/>
+                            <path d="M100 53 C96 59, 96 64, 100 68 C104 64, 104 59, 100 53 Z" fill="#facc15"/>
+                            <polygon points="94,72 106,72 103,108 97,108" fill="#1d4ed8"/>
+                            <path d="M72 82 Q86 78 96 84 L96 105 Q86 100 72 103 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+                            <path d="M128 82 Q114 78 104 84 L104 105 Q114 100 128 103 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+                            <path d="M66 108 C54 96, 52 78, 62 66 C60 80, 62 94, 72 104 Z" fill="#16a34a"/>
+                            <path d="M134 108 C146 96, 148 78, 138 66 C140 80, 138 94, 128 104 Z" fill="#16a34a"/>
+                            <text x="100" y="123" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">2002</text>
+                            <text x="100" y="139" text-anchor="middle" fill="#dc2626" font-size="14.5" font-weight="900" letter-spacing="0.3">PHAN BỘI CHÂU</text>
+                            <path d="M46 146 L154 146 L146 164 L54 164 Z" fill="#1d4ed8"/>
+                            <text x="100" y="159" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" letter-spacing="1">BÙ ĐĂNG</text>
+                        </svg>
+                    </div>
+
+                    <div class="min-w-0">
+                        <div class="text-[11px] sm:text-xs md:text-sm font-medium uppercase tracking-wider text-blue-100/95">
+                            UBND XÃ BÙ ĐĂNG • THÀNH PHỐ ĐỒNG NAI
+                        </div>
+                        <h1 class="text-lg sm:text-2xl md:text-[28px] font-extrabold tracking-wide text-white uppercase leading-tight mt-0.5 drop-shadow-xs">
+                            TRƯỜNG THCS PHAN BỘI CHÂU
+                        </h1>
+                        <p class="text-xs sm:text-sm md:text-[15px] font-semibold text-[#facc15] mt-0.5 tracking-wide">
+                            Hệ thống Quản lý Thi đua &amp; Đánh giá Viên chức • Năm học 2026 – 2027
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: Role Switcher / Quick Login Bar -->
+                <div class="flex flex-wrap items-center gap-2 bg-[#051844]/75 backdrop-blur-xs p-1.5 rounded-xl border border-white/15 self-start lg:self-center shrink-0">
+                    <div class="flex items-center gap-1.5 px-2 text-xs text-blue-200 font-medium">
+                        <i class="fa-solid fa-user-shield text-[#facc15]"></i>
+                        <span class="hidden sm:inline">Vai trò:</span>
+                    </div>
+                    
+                    <div class="flex rounded-lg bg-[#08225e] p-0.5 gap-1" id="role-buttons">
+                        <button type="button" onclick="handleRoleClick('teacher')" id="btn-role-teacher"
+                            class="role-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                            <span>GV tự chấm</span>
+                        </button>
+                        <button type="button" onclick="handleRoleClick('leader')" id="btn-role-leader"
+                            class="role-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-lock text-[10px]" id="icon-lock-leader"></i>
+                            <i class="fa-solid fa-users-gear"></i>
+                            <span>Tổ trưởng</span>
+                        </button>
+                        <button type="button" onclick="handleRoleClick('admin')" id="btn-role-admin"
+                            class="role-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-lock text-[10px]" id="icon-lock-admin"></i>
+                            <i class="fa-solid fa-award"></i>
+                            <span>Ban thi đua</span>
+                        </button>
+                    </div>
+
+                    <div id="auth-header-controls" class="flex items-center gap-1.5 pl-1 border-l border-white/15">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role Context Bar -->
+            <div id="role-context-bar" class="mt-3 pt-2.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Navigation Tabs & Global Actions -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80">
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="switchTab('monthly')" id="tab-monthly"
+                    class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-edu-600 text-white shadow-sm">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Chấm điểm thi đua tháng</span>
+                </button>
+                <button type="button" onclick="switchTab('annual')" id="tab-annual"
+                    class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-trophy text-goldAccent-500"></i>
+                    <span>Tổng hợp xếp loại cả năm (2026 - 2027)</span>
+                </button>
+                <button type="button" onclick="switchTab('rules')" id="tab-rules"
+                    class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-scale-balanced text-tealAccent-600"></i>
+                    <span>Quy định Điều 7</span>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 px-1">
+                <span id="cloud-sync-badge" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-cloud-check"></i>
+                    <span>Đồng bộ đám mây</span>
+                </span>
+                <button type="button" onclick="exportToCSV()"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Xuất Excel/CSV</span>
+                </button>
+                <button type="button" onclick="openDataModal()"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Sao lưu / Dữ liệu</span>
+                </button>
+                <button type="button" id="btn-import-staff-excel" onclick="openStaffModal(null, 'bulk')"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-file-import"></i>
+                    <span>Nhập DS từ Excel</span>
+                </button>
+                <button type="button" id="btn-add-staff" onclick="openStaffModal(null, 'single')"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-edu-600 text-white hover:bg-edu-700 transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Thêm CB-GV</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 1: MONTHLY EVALUATION ==================== -->
+        <section id="view-monthly" class="space-y-6">
+            
+            <!-- Filter Bar -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                <div>
+                    <label for="filter-month" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        <i class="fa-regular fa-calendar text-edu-600 mr-1"></i> Tháng đánh giá
+                    </label>
+                    <select id="filter-month" onchange="onFilterChange()"
+                        class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-edu-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-500/20">
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-dept" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid fa-layer-group text-tealAccent-600 mr-1"></i> Tổ chuyên môn / Văn phòng
+                    </label>
+                    <select id="filter-dept" onchange="onFilterChange()"
+                        class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-edu-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-500/20">
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-status" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid fa-filter text-goldAccent-500 mr-1"></i> Trạng thái / Xếp loại
+                    </label>
+                    <select id="filter-status" onchange="onFilterChange()"
+                        class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-edu-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-500/20">
+                        <option value="ALL">Tất cả trạng thái & xếp loại</option>
+                        <option value="HAS_EVIDENCE">Đã nộp minh chứng</option>
+                        <option value="NO_EVIDENCE">Chưa nộp minh chứng</option>
+                        <option value="LOCKED">Ban thi đua đã chốt</option>
+                        <option value="PENDING">Chờ duyệt / Chưa chốt</option>
+                        <option value="XS">Hoàn thành xuất sắc (≥ 90)</option>
+                        <option value="TOT">Hoàn thành tốt (70 - < 90)</option>
+                        <option value="HT">Hoàn thành (50 - < 70)</option>
+                        <option value="KHT">Không hoàn thành (< 50)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-search" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 mr-1"></i> Tìm kiếm cán bộ, giáo viên
+                    </label>
+                    <div class="relative">
+                        <input type="text" id="filter-search" oninput="onFilterChange()" placeholder="Nhập họ tên hoặc chức vụ..."
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-3.5 pr-9 py-2.5 text-sm text-slate-800 focus:border-edu-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-500/20">
+                        <button type="button" onclick="clearSearch()" id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" id="kpi-container"></div>
+
+            <!-- Quick Bulk Action Banner -->
+            <div id="bulk-action-banner" class="hidden bg-edu-50 border border-edu-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs sm:text-sm text-edu-900">
+                    <div class="w-8 h-8 rounded-lg bg-edu-600 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold" id="bulk-banner-title">Thao tác nhanh cho Tổ trưởng / Ban thi đua:</span>
+                        <span class="text-edu-700 block sm:inline sm:ml-1" id="bulk-banner-desc">Duyệt nhanh điểm theo cấp trước đó cho các giáo viên đang hiển thị.</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="btn-bulk-approve" onclick="bulkCopyScores()"
+                        class="px-3.5 py-2 rounded-xl bg-edu-600 hover:bg-edu-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span id="btn-bulk-approve-text">Duyệt theo điểm GV tự chấm</span>
+                    </button>
+                    <button type="button" id="btn-bulk-lock" onclick="bulkToggleLock(true)"
+                        class="hidden px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>Khóa tất cả dòng</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main 3-Level Evaluation Table Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70">
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-base font-bold text-slate-800">Bảng Chấm Điểm Thi Đua 3 Cấp</h2>
+                        <span id="table-month-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-edu-100 text-edu-800">Tháng 09/2026</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs text-slate-600 flex-wrap">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Chờ duyệt</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> Tổ đã duyệt</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Đã chốt</span>
+                        <span class="flex items-center gap-1"><i class="fa-solid fa-lock text-rose-500"></i> Đã khóa</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                <th class="py-3.5 px-3 text-center w-12">STT</th>
+                                <th class="py-3.5 px-4 min-w-[200px]">Họ và tên / Tổ chuyên môn</th>
+                                <th class="py-3.5 px-3 text-center min-w-[140px] bg-blue-50/60 text-edu-800 border-x border-slate-200/70">
+                                    <div>1. GV tự chấm</div>
+                                    <div class="text-[10px] font-normal normal-case text-slate-500">(Thang 100 điểm)</div>
+                                </th>
+                                <th class="py-3.5 px-3 text-center min-w-[145px]">
+                                    <div>Minh chứng</div>
+                                    <div class="text-[10px] font-normal normal-case text-slate-500">(Mô tả / Link Drive)</div>
+                                </th>
+                                <th class="py-3.5 px-3 text-center min-w-[130px] bg-teal-50/50 text-teal-900 border-x border-slate-200/70">
+                                    <div>2. Tổ trưởng chấm</div>
+                                    <div class="text-[10px] font-normal normal-case text-slate-500">(Thẩm định tổ)</div>
+                                </th>
+                                <th class="py-3.5 px-3 text-center min-w-[135px] bg-amber-50/50 text-amber-900 border-r border-slate-200/70">
+                                    <div>3. Ban thi đua chấm</div>
+                                    <div class="text-[10px] font-normal normal-case text-slate-500">(Điểm chốt cuối)</div>
+                                </th>
+                                <th class="py-3.5 px-4 text-center min-w-[185px]">
+                                    <div>Điểm chốt & Xếp loại</div>
+                                    <div class="text-[10px] font-normal normal-case text-slate-500">(Theo Điều 7)</div>
+                                </th>
+                                <th class="py-3.5 px-3 text-center w-28 admin-col">Quản trị / Khóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="evaluation-tbody" class="divide-y divide-slate-200 text-sm"></tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden py-12 text-center px-4">
+                    <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700">Không tìm thấy cán bộ, giáo viên phù hợp</p>
+                    <p class="text-xs text-slate-500 mt-1">Thử thay đổi bộ lọc tổ chuyên môn, trạng thái hoặc từ khóa tìm kiếm.</p>
+                </div>
+            </div>
+
+            <!-- Top Leaderboard of the Month -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                            <i class="fa-solid fa-medal"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">Gương Mặt Tiêu Biểu Trong Tháng</h3>
+                            <p class="text-xs text-slate-500">Top viên chức có điểm thi đua cao nhất <span id="ranking-month-label" class="font-semibold text-edu-700">Tháng 09/2026</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div id="monthly-leaderboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: ANNUAL SUMMARY (2026 - 2027) ==================== -->
+        <section id="view-annual" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Bảng Tổng Hợp Thi Đua Cả Năm Học 2026 - 2027</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Tính điểm trung bình cộng từ Tháng 07/2026 đến Tháng 06/2027 (ưu tiên điểm chốt của Ban thi đua).</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="annual-dept-filter" onchange="renderAnnualSummary()"
+                        class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-edu-500 focus:outline-none">
+                    </select>
+                    <button type="button" onclick="exportAnnualCSV()"
+                        class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>Xuất Tổng Hợp Năm</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="annual-kpi-container" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                                <th class="py-3 px-3 text-center w-10 sticky left-0 bg-slate-100 z-10">STT</th>
+                                <th class="py-3 px-4 min-w-[185px] sticky left-10 bg-slate-100 z-10 border-r border-slate-200">Họ và tên / Tổ</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T7/26</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T8/26</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T9/26</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T10/26</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T11/26</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T12/26</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T1/27</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T2/27</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T3/27</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T4/27</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T5/27</th>
+                                <th class="py-3 px-2 text-center min-w-[54px]">T6/27</th>
+                                <th class="py-3 px-3 text-center min-w-[85px] bg-edu-50 text-edu-900 border-l border-slate-200">TB Năm</th>
+                                <th class="py-3 px-4 text-center min-w-[165px] bg-edu-50 text-edu-900">Xếp Loại Cả Năm</th>
+                            </tr>
+                        </thead>
+                        <tbody id="annual-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: RULES (ĐIỀU 7) ==================== -->
+        <section id="view-rules" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 space-y-6">
+                <div class="border-b border-slate-200 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-edu-600">Căn cứ đánh giá & xếp loại</span>
+                    <h2 class="text-xl font-bold text-slate-800 mt-1">Quy Định Xếp Loại Thi Đua Hàng Tháng & Cuối Năm (Điều 7)</h2>
+                    <p class="text-sm text-slate-500 mt-1">Áp dụng cho toàn thể Cán bộ, Giáo viên, Nhân viên Trường THCS Phan Bội Châu năm học 2026 - 2027.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+                            ≥ 90
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-emerald-900 text-base">Hoàn thành xuất sắc nhiệm vụ</h3>
+                            <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
+                                Tổng điểm đạt từ <strong>90 điểm trở lên</strong> (thang điểm 100). Thực hiện tốt mọi quy chế chuyên môn, ngày giờ công, có minh chứng đầy đủ và không vi phạm kỷ luật.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+                            70-89
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-blue-900 text-base">Hoàn thành tốt nhiệm vụ</h3>
+                            <p class="text-xs text-blue-800 mt-1 leading-relaxed">
+                                Tổng điểm đạt từ <strong>70 điểm đến dưới 90 điểm</strong>. Hoàn thành đầy đủ các nhiệm vụ được giao, đảm bảo chất lượng và tiến độ công việc.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+                            50-69
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-amber-900 text-base">Hoàn thành nhiệm vụ</h3>
+                            <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                                Tổng điểm đạt từ <strong>50 điểm đến dưới 70 điểm</strong>. Cơ bản hoàn thành nhiệm vụ được giao nhưng còn hạn chế về tiến độ hoặc hồ sơ minh chứng.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+                            &lt; 50
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-rose-900 text-base">Không hoàn thành nhiệm vụ</h3>
+                            <p class="text-xs text-rose-800 mt-1 leading-relaxed">
+                                Tổng điểm <strong>dưới 50 điểm</strong> hoặc vi phạm nghiêm trọng quy chế chuyên môn, đạo đức nhà giáo, kỷ luật lao động.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-edu-600"></i>
+                        <span>Quy trình chấm điểm 3 cấp trên hệ thống</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                            <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold mb-1.5">Bước 1: Giáo viên tự chấm</span>
+                            <p class="text-slate-600 leading-relaxed">Cuối mỗi tháng, giáo viên tự đối chiếu tiêu chí, nhập điểm tự chấm và đính kèm mô tả/link minh chứng (hồ sơ, giáo án, hình ảnh hoạt động...).</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                            <span class="inline-block px-2 py-0.5 rounded bg-teal-100 text-teal-700 font-bold mb-1.5">Bước 2: Tổ trưởng thẩm định</span>
+                            <p class="text-slate-600 leading-relaxed">Tổ trưởng chuyên môn kiểm tra điểm tự chấm và minh chứng của từng thành viên trong tổ, sau đó nhập điểm thẩm định của tổ.</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                            <span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-bold mb-1.5">Bước 3: Ban thi đua chốt điểm</span>
+                            <p class="text-slate-600 leading-relaxed">Ban thi đua nhà trường rà soát toàn trường, nhập điểm chốt cuối cùng. Khi đã chốt, giáo viên không thể tự ý sửa điểm/minh chứng của tháng đó.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="font-medium text-slate-700">
+                © 2026 - 2027 Trường THCS Phan Bội Châu • UBND Xã Bù Đăng, Thành phố Đồng Nai
+            </div>
+            <div>
+                Hệ thống quản lý thi đua nội bộ • Đồng bộ đám mây Firebase Realtime Database
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: EVIDENCE (MINH CHỨNG) ==================== -->
+    <div id="evidence-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-gradient-to-r from-edu-800 to-edu-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
+                        <i class="fa-solid fa-file-lines text-goldAccent-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base">Hồ Sơ Minh Chứng Thi Đua</h3>
+                        <p id="ev-modal-subtitle" class="text-xs text-edu-200">Giáo viên • Tháng</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeEvidenceModal()" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="evidence-form" onsubmit="saveEvidence(event)" class="p-5 space-y-4">
+                <input type="hidden" id="ev-staff-id">
+
+                <div class="grid grid-cols-3 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                    <div>
+                        <div class="text-[11px] text-slate-500">GV tự chấm</div>
+                        <div id="ev-preview-self" class="text-sm font-bold text-edu-700 mt-0.5">--</div>
+                    </div>
+                    <div class="border-x border-slate-200">
+                        <div class="text-[11px] text-slate-500">Tổ trưởng chấm</div>
+                        <div id="ev-preview-leader" class="text-sm font-bold text-teal-700 mt-0.5">--</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-500">Ban thi đua</div>
+                        <div id="ev-preview-admin" class="text-sm font-bold text-amber-700 mt-0.5">--</div>
+                    </div>
+                </div>
+
+                <div id="ev-lock-warning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-amber-600"></i>
+                    <span>Tháng này đã được Tổ trưởng/Ban thi đua duyệt hoặc chốt điểm. Bạn đang ở chế độ xem chỉ đọc.</span>
+                </div>
+
+                <div>
+                    <label for="ev-note" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Nội dung / Mô tả minh chứng thực hiện trong tháng <span class="text-rose-500">*</span>
+                    </label>
+                    <textarea id="ev-note" rows="4" required
+                        placeholder="Ví dụ: Hoàn thành 100% tiết dạy theo PPCT; Tham gia thao giảng cấp trường đạt loại Giỏi; Nộp hồ sơ sổ sách đúng hạn..."
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-edu-500 focus:outline-none focus:ring-2 focus:ring-edu-500/20"></textarea>
+                </div>
+
+                <div>
+                    <label for="ev-link" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Đường dẫn minh chứng (Google Drive / Ảnh / Tài liệu)
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="url" id="ev-link"
+                            placeholder="https://drive.google.com/file/d/..."
+                            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-edu-500 focus:outline-none focus:ring-2 focus:ring-edu-500/20">
+                        <a id="ev-open-link-btn" href="#" target="_blank" rel="noopener noreferrer"
+                            class="hidden px-3.5 py-2.5 rounded-xl bg-edu-50 text-edu-700 border border-edu-200 hover:bg-edu-100 text-xs font-semibold items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>Mở link</span>
+                        </a>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">Dán liên kết thư mục Google Drive, Google Photos hoặc tệp minh chứng công khai.</p>
+                </div>
+
+                <div id="ev-updated-meta" class="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="ev-updated-text">Chưa cập nhật minh chứng</span>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeEvidenceModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        Đóng
+                    </button>
+                    <button type="submit" id="ev-save-btn"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-edu-600 hover:bg-edu-700 shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Lưu minh chứng</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: ADD / EDIT STAFF & BULK EXCEL IMPORT ==================== -->
+    <div id="staff-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-gradient-to-r from-edu-900 to-edu-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
+                        <i class="fa-solid fa-users-gear text-[#facc15]"></i>
+                    </div>
+                    <div>
+                        <h3 id="staff-modal-title" class="font-bold text-base">Thêm Cán Bộ / Giáo Viên</h3>
+                        <p class="text-[11px] text-blue-200">Nhập lẻ từng người hoặc tải lên file Excel danh sách toàn trường</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeStaffModal()" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Mode Switcher Tabs inside Modal -->
+            <div id="staff-modal-tabs" class="grid grid-cols-2 bg-slate-100 p-1.5 border-b border-slate-200 gap-1.5">
+                <button type="button" id="btn-staff-mode-single" onclick="switchStaffModalMode('single')"
+                    class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-edu-700 shadow-xs">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>1. Nhập từng người</span>
+                </button>
+                <button type="button" id="btn-staff-mode-bulk" onclick="switchStaffModalMode('bulk')"
+                    class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                    <span>2. Tải file Excel toàn trường</span>
+                </button>
+            </div>
+
+            <!-- Panel A: Single Staff Form -->
+            <form id="staff-single-panel" onsubmit="saveStaff(event)" class="p-5 space-y-4">
+                <input type="hidden" id="staff-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Họ và tên <span class="text-rose-500">*</span></label>
+                    <input type="text" id="staff-name" required placeholder="Nguyễn Văn A"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-edu-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tổ chuyên môn / Văn phòng <span class="text-rose-500">*</span></label>
+                    <select id="staff-dept" required
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-edu-500 focus:outline-none">
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Chức vụ / Môn giảng dạy</label>
+                    <input type="text" id="staff-role-title" placeholder="VD: Giáo viên Toán, Tổ trưởng..."
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-edu-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeStaffModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-edu-600 hover:bg-edu-700 shadow-sm">Lưu thông tin</button>
+                </div>
+            </form>
+
+            <!-- Panel B: Bulk Excel/CSV Upload -->
+            <div id="staff-bulk-panel" class="hidden p-5 space-y-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-blue-50/90 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-blue-900 space-y-0.5">
+                        <div class="font-bold text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-info text-edu-600"></i>
+                            <span>Tải tệp Excel mẫu chuẩn 7 tổ chuyên môn</span>
+                        </div>
+                        <p class="text-blue-800 text-[11px]">Gồm các cột: <strong>STT</strong>, <strong>Họ và tên</strong>, <strong>Tổ chuyên môn</strong>, <strong>Chức vụ / Môn dạy</strong>.</p>
+                    </div>
+                    <button type="button" onclick="downloadStaffTemplateExcel()"
+                        class="px-3 py-2 rounded-xl bg-edu-600 hover:bg-edu-700 text-white font-semibold shadow-xs transition flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Tải file mẫu (.xlsx)</span>
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                        Chọn file danh sách CB-GV từ máy tính (.xlsx, .xls, .csv) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="file" id="bulk-staff-file-input" accept=".xlsx,.xls,.csv" onchange="handleBulkStaffFileSelect(event)"
+                        class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2 bg-slate-50 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700 cursor-pointer">
+                </div>
+
+                <!-- Import Mode Selection -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700 uppercase">Chế độ nạp danh sách:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100">
+                            <input type="radio" name="bulk-import-mode" value="append" checked class="mt-0.5 text-edu-600">
+                            <div>
+                                <div class="font-bold text-slate-800">Thêm nối tiếp vào DS hiện tại</div>
+                                <div class="text-[11px] text-slate-500">Giữ nguyên CB-GV đang có, bỏ qua tên bị trùng.</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50/60 cursor-pointer hover:bg-amber-50">
+                            <input type="radio" name="bulk-import-mode" value="replace" class="mt-0.5 text-amber-600">
+                            <div>
+                                <div class="font-bold text-amber-900">Thay thế toàn bộ DS cũ</div>
+                                <div class="text-[11px] text-amber-800">Xóa danh sách mẫu/cũ và nạp mới hoàn toàn.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Preview Box -->
+                <div id="bulk-preview-container" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-emerald-700" id="bulk-preview-summary">Đã đọc được 0 cán bộ, giáo viên:</span>
+                    </div>
+                    <div class="max-h-44 overflow-y-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead class="bg-slate-100 sticky top-0 text-slate-600 font-bold">
+                                <tr>
+                                    <th class="py-1.5 px-2.5 text-center w-10">STT</th>
+                                    <th class="py-1.5 px-2.5">Họ và tên</th>
+                                    <th class="py-1.5 px-2.5">Tổ chuyên môn</th>
+                                    <th class="py-1.5 px-2.5">Chức vụ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bulk-preview-tbody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeStaffModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
+                    <button type="button" id="btn-confirm-bulk-staff" onclick="confirmBulkStaffImport()" disabled
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Nạp danh sách lên web</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: DATA BACKUP / RESTORE / RESET ==================== -->
+    <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-slate-800 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-database text-tealAccent-400"></i>
+                    <span>Quản Lý & Sao Lưu Dữ Liệu</span>
+                </h3>
+                <button type="button" onclick="closeDataModal()" class="text-white/80 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-2">
+                    <div class="font-bold text-blue-900 text-sm">1. Xuất tệp sao lưu (JSON)</div>
+                    <p class="text-blue-800">Tải toàn bộ dữ liệu điểm 3 cấp, minh chứng và danh sách CB-GV về máy để lưu trữ hoặc chuyển sang máy tính khác.</p>
+                    <button type="button" onclick="exportJSON()"
+                        class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> Tải file sao lưu (.json)
+                    </button>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                    <div class="font-bold text-emerald-900 text-sm">2. Khôi phục từ tệp sao lưu (JSON)</div>
+                    <p class="text-emerald-800">Chọn tệp <code>.json</code> đã xuất trước đó để khôi phục dữ liệu lên hệ thống (đồng bộ cả đám mây).</p>
+                    <div id="restore-auth-guard">
+                        <input type="file" id="import-json-input" accept=".json" onchange="importJSON(event)"
+                            class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
+                    <div class="font-bold text-rose-900 text-sm">3. Đặt lại dữ liệu mẫu ban đầu</div>
+                    <p class="text-rose-800">Khôi phục danh sách mẫu Trường THCS Phan Bội Châu năm học 2026 - 2027 (xóa các chỉnh sửa hiện tại).</p>
+                    <div id="reset-confirm-box" class="pt-1">
+                        <button type="button" onclick="showResetConfirm()"
+                            class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> Đặt lại dữ liệu mẫu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: ADMIN LOGIN MODAL ==================== -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-gradient-to-r from-edu-900 via-edu-800 to-edu-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-goldAccent-400 text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">Xác Thực Quyền Quản Trị</h3>
+                        <p class="text-[11px] text-edu-200">Dành cho Tổ trưởng chuyên môn & Ban thi đua</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeLoginModal()" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-4">
+                <div id="login-target-notice" class="p-3 rounded-xl bg-edu-50 border border-edu-200 text-xs text-edu-800 flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info text-edu-600 mt-0.5"></i>
+                    <span>Vui lòng đăng nhập tài khoản quản trị nhà trường để mở khóa quyền <strong>Tổ trưởng</strong> và <strong>Ban thi đua</strong>.</span>
+                </div>
+
+                <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-rose-600 text-sm"></i>
+                    <span id="login-error-text">Tên đăng nhập hoặc mật khẩu không chính xác!</span>
+                </div>
+
+                <div>
+                    <label for="login-username" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Tên đăng nhập
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="login-username" required autocomplete="username" placeholder="Nhập tài khoản quản trị..."
+                            class="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-edu-600 focus:outline-none focus:ring-2 focus:ring-edu-500/20">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Mật khẩu
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                            <i class="fa-solid fa-key"></i>
+                        </span>
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="Nhập mật khẩu..."
+                            class="w-full rounded-xl border border-slate-300 pl-10 pr-10 py-2.5 text-sm font-medium text-slate-800 focus:border-edu-600 focus:outline-none focus:ring-2 focus:ring-edu-500/20">
+                        <button type="button" onclick="togglePasswordVisibility()" title="Hiện / Ẩn mật khẩu"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                            <i id="toggle-pass-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeLoginModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-edu-600 hover:bg-edu-700 shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Đăng nhập</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // --- 1. CONSTANTS & FIREBASE CLOUD CONFIGURATION ---
+        const STORAGE_KEY = 'thcs_pbc_thidua_2026_2027_full72_v1';
+        const SESSION_AUTH_KEY = 'thcs_pbc_admin_authenticated_2026';
+        const FIREBASE_DB_PATH = 'thcs_pbc_thidua_2026_2027_shared';
+        const ADMIN_CREDENTIALS = {
+            username: 'phanboichau',
+            password: 'phanboichau2026'
+        };
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC5VFnT76ZG1gu3W-PkOITaTOpBxHih5_Y",
+            authDomain: "thiduaphanboichau.firebaseapp.com",
+            databaseURL: "https://thiduaphanboichau-default-rtdb.firebaseio.com",
+            projectId: "thiduaphanboichau",
+            storageBucket: "thiduaphanboichau.firebasestorage.app",
+            messagingSenderId: "178213680694",
+            appId: "1:178213680694:web:b2304d036e6ce225768a97",
+            measurementId: "G-SBSV4FHMJE"
+        };
+
+        let dbRef = null;
+        let isRemoteApplying = false;
+
+        function initFirebaseSync() {
+            try {
+                if (typeof firebase !== 'undefined') {
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp(firebaseConfig);
+                    }
+                    dbRef = firebase.database().ref(FIREBASE_DB_PATH);
+                    updateSyncBadge('syncing', 'Đang kết nối...');
+
+                    dbRef.on('value', (snapshot) => {
+                        const remoteData = snapshot.val();
+                        if (remoteData && Array.isArray(remoteData.staff) && remoteData.staff.length > 0) {
+                            isRemoteApplying = true;
+                            appState.staff = remoteData.staff;
+                            appState.records = remoteData.records || {};
+                            if (remoteData.currentMonth) {
+                                appState.currentMonth = remoteData.currentMonth;
+                                const monthEl = document.getElementById('filter-month');
+                                if (monthEl) monthEl.value = appState.currentMonth;
+                            }
+                            writeLocalCacheOnly();
+                            isRemoteApplying = false;
+
+                            const activeEl = document.activeElement;
+                            const isTypingInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+                            if (!isTypingInput) {
+                                if (appState.activeTab === 'annual') {
+                                    renderAnnualSummary();
+                                } else if (appState.activeTab === 'monthly') {
+                                    renderMonthlyView();
+                                }
+                            }
+                            updateSyncBadge('synced', 'Đã đồng bộ');
+                        } else {
+                            pushSharedStateToCloud(true);
+                        }
+                    }, (err) => {
+                        console.error('Firebase read error:', err);
+                        updateSyncBadge('error', 'Lỗi đám mây');
+                    });
+                } else {
+                    updateSyncBadge('error', 'Chế độ cục bộ');
+                }
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                updateSyncBadge('error', 'Chế độ cục bộ');
+            }
+        }
+
+        function updateSyncBadge(status, label) {
+            const badge = document.getElementById('cloud-sync-badge');
+            if (!badge) return;
+            if (status === 'synced') {
+                badge.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5';
+                badge.innerHTML = `<i class="fa-solid fa-cloud-check"></i><span>${label}</span>`;
+            } else if (status === 'syncing') {
+                badge.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1.5';
+                badge.innerHTML = `<i class="fa-solid fa-cloud-arrow-up fa-spin"></i><span>${label}</span>`;
+            } else {
+                badge.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5';
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${label}</span>`;
+            }
+        }
+
+        function pushSharedStateToCloud(silent = false) {
+            if (!dbRef || isRemoteApplying) return;
+            if (!silent) updateSyncBadge('syncing', 'Đang lưu...');
+            dbRef.set({
+                currentMonth: appState.currentMonth,
+                staff: appState.staff,
+                records: appState.records,
+                updatedAt: new Date().toISOString()
+            }).then(() => {
+                updateSyncBadge('synced', 'Đã đồng bộ');
+            }).catch((err) => {
+                console.error('Firebase write error:', err);
+                updateSyncBadge('error', 'Chưa lưu đám mây');
+                if (!silent) {
+                    showToast('Lỗi đồng bộ lên Firebase! Kiểm tra quy tắc Realtime Database.', 'warning');
+                }
+            });
+        }
+
+        const DEPARTMENTS = [
+            'Tổ Toán - Tin',
+            'Tổ Văn - GDCD',
+            'Tổ Ngoại Ngữ',
+            'Tổ Khoa học Tự nhiên',
+            'Tổ Khoa học Xã hội',
+            'Tổ Năng Khiếu',
+            'Tổ Văn phòng'
+        ];
+
+        const MONTHS = [
+            { id: '2026-07', label: 'Tháng 07/2026' },
+            { id: '2026-08', label: 'Tháng 08/2026' },
+            { id: '2026-09', label: 'Tháng 09/2026' },
+            { id: '2026-10', label: 'Tháng 10/2026' },
+            { id: '2026-11', label: 'Tháng 11/2026' },
+            { id: '2026-12', label: 'Tháng 12/2026' },
+            { id: '2027-01', label: 'Tháng 01/2027' },
+            { id: '2027-02', label: 'Tháng 02/2027' },
+            { id: '2027-03', label: 'Tháng 03/2027' },
+            { id: '2027-04', label: 'Tháng 04/2027' },
+            { id: '2027-05', label: 'Tháng 05/2027' },
+            { id: '2027-06', label: 'Tháng 06/2027' }
+        ];
+
+        // --- 2. APPLICATION STATE ---
+        let appState = {
+            isAdminAuthenticated: false,
+            pendingRoleAfterLogin: null,
+            role: 'teacher',
+            selectedTeacherId: 'gv08',
+            selectedLeaderDept: 'Tổ Khoa học Tự nhiên',
+            currentMonth: '2026-09',
+            filterDept: 'ALL',
+            filterStatus: 'ALL',
+            searchQuery: '',
+            activeTab: 'monthly',
+            staff: [],
+            records: {}
+        };
+
+        // --- 3. INITIAL SEED DATA (Trường THCS Phan Bội Châu - 72 CB-VC-NV) ---
+        function createSeedData() {
+            const staff = [
+                { id: 'gv01', name: "Lê Văn Long", dept: "Tổ Văn phòng", title: "Hiệu trưởng" },
+                { id: 'gv02', name: "Nguyễn Thị Thoại", dept: "Tổ Văn phòng", title: "P. Hiệu trưởng" },
+                { id: 'gv03', name: "Lương Ngọc Tú", dept: "Tổ Văn phòng", title: "P. Hiệu trưởng" },
+                { id: 'gv04', name: "Lê Văn Thôi", dept: "Tổ Toán - Tin", title: "Tổ trưởng" },
+                { id: 'gv05', name: "Lê Thị Huế", dept: "Tổ Toán - Tin", title: "P. Tổ trưởng" },
+                { id: 'gv06', name: "Trần Thúy Vân Anh", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv07', name: "Nông Thanh Bạch", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv08', name: "Phan Ngọc Giàu", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv09', name: "Hoàng Đình Hiếu", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv10', name: "Nguyễn Tất Nguyên", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv11', name: "Đoàn Thị Quỳnh Nga", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv12', name: "Lý Thị Mỹ Nhung", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv13', name: "Trịnh Thị Mỹ Tú", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv14', name: "Nguyễn Thị Thanh Tầm", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv15', name: "Trần Thị Thảo", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv16', name: "Trần Hữu Tâm", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv17', name: "Phạm Thị Thùy", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv18', name: "Tô Thị Thanh Trâm", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv19', name: "Nông Thị Liên", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv20', name: "Nguyễn Trung Tín", dept: "Tổ Toán - Tin", title: "Giáo viên" },
+                { id: 'gv21', name: "Trần Thị Thu Thủy", dept: "Tổ Toán - Tin", title: "Tổ trưởng" },
+                { id: 'gv22', name: "Ngô Thị Lan", dept: "Tổ Khoa học Tự nhiên", title: "P. Tổ trưởng" },
+                { id: 'gv23', name: "Trần Thị Hiền", dept: "Tổ Khoa học Tự nhiên", title: "Giáo viên" },
+                { id: 'gv24', name: "Lê Thị Ngọc Bích", dept: "Tổ Khoa học Tự nhiên", title: "Giáo viên" },
+                { id: 'gv25', name: "Trương Thị Mai", dept: "Tổ Khoa học Tự nhiên", title: "Giáo viên" },
+                { id: 'gv26', name: "Lê Thị Hà", dept: "Tổ Khoa học Tự nhiên", title: "Giáo viên" },
+                { id: 'gv27', name: "Phạm Thị Ánh Nguyệt", dept: "Tổ Khoa học Tự nhiên", title: "Giáo viên" },
+                { id: 'gv28', name: "Trần Thị Huệ", dept: "Tổ Khoa học Tự nhiên", title: "Giáo viên" },
+                { id: 'gv29', name: "Mạc Thành Trung", dept: "Tổ Văn - GDCD", title: "Tổ trưởng" },
+                { id: 'gv30', name: "Nguyễn Thị Hoài Nam", dept: "Tổ Văn - GDCD", title: "P. Tổ trưởng" },
+                { id: 'gv31', name: "Phạm Thị Anh", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv32', name: "Phùng Ánh Hồng", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv33', name: "Hà Thu Hiền", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv34', name: "Trần Văn Hối", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv35', name: "Hà Thị Khiêm", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv36', name: "Trần Thị Hồng Lan", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv37', name: "Nguyễn Thị Quỳnh", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv38', name: "Nguyễn Thị Cúc Thu", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv39', name: "Đỗ Thanh Thúy", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv40', name: "Trần Thị Thu Thiệp", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv41', name: "Đặng Thị Thúy Vân", dept: "Tổ Văn - GDCD", title: "Giáo viên" },
+                { id: 'gv42', name: "Trịnh Thị Hồng Diệu", dept: "Tổ Khoa học Xã hội", title: "Tổ trưởng" },
+                { id: 'gv43', name: "Trần Quang Hùng", dept: "Tổ Khoa học Xã hội", title: "P.Tổ trưởng" },
+                { id: 'gv44', name: "Bùi Xuân Thành", dept: "Tổ Khoa học Xã hội", title: "Giáo viên" },
+                { id: 'gv45', name: "Trương Thị Lệ Thuý", dept: "Tổ Khoa học Xã hội", title: "Giáo viên" },
+                { id: 'gv46', name: "Lê Thị Hồng Hà", dept: "Tổ Khoa học Xã hội", title: "Giáo viên" },
+                { id: 'gv47', name: "Nguyễn Thị Dung", dept: "Tổ Khoa học Xã hội", title: "Giáo viên" },
+                { id: 'gv48', name: "Đỗ Thanh Toàn", dept: "Tổ Khoa học Xã hội", title: "Giáo viên" },
+                { id: 'gv49', name: "Nông Lục Huệ", dept: "Tổ Khoa học Xã hội", title: "Giáo viên" },
+                { id: 'gv50', name: "Bùi Thị Thu Giang", dept: "Tổ Ngoại Ngữ", title: "Tổ trưởng" },
+                { id: 'gv51', name: "Hà Thị Thủy", dept: "Tổ Ngoại Ngữ", title: "P. Tổ trưởng" },
+                { id: 'gv52', name: "Nguyễn Thị Bạch Hồng", dept: "Tổ Ngoại Ngữ", title: "Giáo viên" },
+                { id: 'gv53', name: "Nguyễn Minh Hiếu", dept: "Tổ Ngoại Ngữ", title: "Giáo viên" },
+                { id: 'gv54', name: "Nguyễn Thị Kim Loan", dept: "Tổ Ngoại Ngữ", title: "Giáo viên" },
+                { id: 'gv55', name: "Lê Trung Trí", dept: "Tổ Ngoại Ngữ", title: "Giáo viên" },
+                { id: 'gv56', name: "Nguyễn Từ Thị Kiều My", dept: "Tổ Ngoại Ngữ", title: "Giáo viên" },
+                { id: 'gv57', name: "Trần Phương Dung", dept: "Tổ Ngoại Ngữ", title: "Giáo viên" },
+                { id: 'gv58', name: "Hoàng Văn Dũng", dept: "Tổ Năng Khiếu", title: "Tổ trưởng" },
+                { id: 'gv59', name: "Nguyễn Thị Tâm Lương", dept: "Tổ Năng Khiếu", title: "P.Tổ trưởng" },
+                { id: 'gv60', name: "Lê Xuân Bình", dept: "Tổ Năng Khiếu", title: "Giáo viên" },
+                { id: 'gv61', name: "Phạm Kim Hùng", dept: "Tổ Năng Khiếu", title: "Giáo viên" },
+                { id: 'gv62', name: "Nguyễn Thị Nga", dept: "Tổ Năng Khiếu", title: "Giáo viên" },
+                { id: 'gv63', name: "Trần Thị Thanh Nhàn", dept: "Tổ Năng Khiếu", title: "Giáo viên" },
+                { id: 'gv64', name: "Nguyễn Văn Mạnh", dept: "Tổ Năng Khiếu", title: "Giáo viên" },
+                { id: 'gv65', name: "Lê Sỹ Thanh", dept: "Tổ Văn phòng", title: "Giáo viên" },
+                { id: 'gv66', name: "Trần Bảo Long", dept: "Tổ Văn phòng", title: "Tổ trưởng" },
+                { id: 'gv67', name: "Trần Lệ Giang", dept: "Tổ Văn phòng", title: "P.Tổ trưởng" },
+                { id: 'gv68', name: "Phạm Thị Thúy Nga", dept: "Tổ Văn phòng", title: "Kế toán" },
+                { id: 'gv69', name: "Lê Thị Huệ", dept: "Tổ Văn phòng", title: "Thư viện- VT" },
+                { id: 'gv70', name: "Nguyễn Văn Khoa", dept: "Tổ Văn phòng", title: "Bảo vệ" },
+                { id: 'gv71', name: "Lê Thị Diễm Phương", dept: "Tổ Văn phòng", title: "Phục vụ" },
+                { id: 'gv72', name: "Lê Văn Tư", dept: "Tổ Văn phòng", title: "Bảo vệ" }
+            ];
+
+            const records = {};
+            staff.forEach(s => { records[s.id] = {}; });
+
+            return { staff, records };
+        }
+
+        // --- 4. STORAGE & AUTH HELPERS ---
+        function loadState() {
+            appState.isAdminAuthenticated = sessionStorage.getItem(SESSION_AUTH_KEY) === 'true';
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    const deptMigrationMap = {
+                        'Tổ Giáo dục Thể chất': 'Tổ Năng Khiếu',
+                        'Tổ Tiếng Anh': 'Tổ Ngoại Ngữ',
+                        'Tổ Văn': 'Tổ Văn - GDCD'
+                    };
+                    appState.staff = (parsed.staff || []).map(s => ({
+                        ...s,
+                        dept: deptMigrationMap[s.dept] || s.dept
+                    }));
+                    appState.records = parsed.records || {};
+                    if (parsed.selectedTeacherId) appState.selectedTeacherId = parsed.selectedTeacherId;
+                    if (parsed.selectedLeaderDept) {
+                        appState.selectedLeaderDept = deptMigrationMap[parsed.selectedLeaderDept] || parsed.selectedLeaderDept;
+                    }
+                    if (parsed.currentMonth) appState.currentMonth = parsed.currentMonth;
+                    if (parsed.role && (parsed.role === 'teacher' || appState.isAdminAuthenticated)) {
+                        appState.role = parsed.role;
+                    } else {
+                        appState.role = 'teacher';
+                    }
+                } else {
+                    const seed = createSeedData();
+                    appState.staff = seed.staff;
+                    appState.records = seed.records;
+                    appState.role = appState.isAdminAuthenticated ? 'admin' : 'teacher';
+                    writeLocalCacheOnly();
+                }
+            } catch (e) {
+                console.error('Lỗi đọc dữ liệu LocalStorage:', e);
+                const seed = createSeedData();
+                appState.staff = seed.staff;
+                appState.records = seed.records;
+                appState.role = 'teacher';
+            }
+        }
+
+        function writeLocalCacheOnly() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    role: appState.role,
+                    selectedTeacherId: appState.selectedTeacherId,
+                    selectedLeaderDept: appState.selectedLeaderDept,
+                    currentMonth: appState.currentMonth,
+                    staff: appState.staff,
+                    records: appState.records
+                }));
+            } catch (e) {
+                console.error('Local cache error:', e);
+            }
+        }
+
+        function saveState(syncCloud = true) {
+            try {
+                writeLocalCacheOnly();
+                if (syncCloud) {
+                    pushSharedStateToCloud(false);
+                }
+            } catch (e) {
+                showToast('Không thể lưu dữ liệu!', 'error');
+            }
+        }
+
+        function getRecord(staffId, monthId) {
+            if (!appState.records[staffId]) appState.records[staffId] = {};
+            if (!appState.records[staffId][monthId]) {
+                appState.records[staffId][monthId] = {
+                    selfScore: null,
+                    leaderScore: null,
+                    adminScore: null,
+                    isLocked: false,
+                    evidenceNote: '',
+                    evidenceLink: '',
+                    updatedAt: ''
+                };
+            }
+            return appState.records[staffId][monthId];
+        }
+
+        // --- 5. EVALUATION & CLASSIFICATION LOGIC (ĐIỀU 7) ---
+        function classifyScore(score) {
+            if (score === null || score === undefined || isNaN(score)) {
+                return {
+                    code: 'NONE',
+                    label: 'Chưa xếp loại',
+                    short: 'Chưa có',
+                    badgeClass: 'bg-slate-100 text-slate-500 border-slate-200'
+                };
+            }
+            const s = Number(score);
+            if (s >= 90) {
+                return {
+                    code: 'XS',
+                    label: 'Hoàn thành xuất sắc',
+                    short: 'HT Xuất sắc',
+                    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                };
+            }
+            if (s >= 70) {
+                return {
+                    code: 'TOT',
+                    label: 'Hoàn thành tốt',
+                    short: 'HT Tốt',
+                    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200'
+                };
+            }
+            if (s >= 50) {
+                return {
+                    code: 'HT',
+                    label: 'Hoàn thành',
+                    short: 'Hoàn thành',
+                    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200'
+                };
+            }
+            return {
+                code: 'KHT',
+                label: 'Không hoàn thành',
+                short: 'Không HT',
+                badgeClass: 'bg-rose-50 text-rose-700 border-rose-200'
+            };
+        }
+
+        function getEffectiveEvaluation(rec) {
+            let score = null;
+            let statusCode = 'NONE';
+            let statusLabel = 'Chưa chấm';
+            let statusBadgeClass = 'bg-slate-100 text-slate-500 border-slate-200';
+
+            const hasAdminScore = rec.adminScore !== null && rec.adminScore !== '' && !isNaN(rec.adminScore);
+            const hasLeaderScore = rec.leaderScore !== null && rec.leaderScore !== '' && !isNaN(rec.leaderScore);
+            const hasSelfScore = rec.selfScore !== null && rec.selfScore !== '' && !isNaN(rec.selfScore);
+            const isRowLocked = Boolean(rec.isLocked) || hasAdminScore;
+
+            if (hasAdminScore) {
+                score = Number(rec.adminScore);
+                statusCode = 'LOCKED';
+                statusLabel = rec.isLocked ? 'Đã chốt & khóa' : 'Đã chốt điểm';
+                statusBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            } else if (hasLeaderScore) {
+                score = Number(rec.leaderScore);
+                statusCode = rec.isLocked ? 'LOCKED' : 'LEADER_APPROVED';
+                statusLabel = rec.isLocked ? 'Đã khóa' : 'Tổ đã duyệt';
+                statusBadgeClass = rec.isLocked ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-blue-50 text-blue-700 border-blue-200';
+            } else if (hasSelfScore) {
+                score = Number(rec.selfScore);
+                statusCode = rec.isLocked ? 'LOCKED' : 'PENDING';
+                statusLabel = rec.isLocked ? 'Đã khóa' : 'Chờ duyệt';
+                statusBadgeClass = rec.isLocked ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+            } else if (rec.isLocked) {
+                statusCode = 'LOCKED';
+                statusLabel = 'Đã khóa';
+                statusBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+            }
+
+            const classification = classifyScore(score);
+            return {
+                score,
+                isRowLocked,
+                statusCode,
+                statusLabel,
+                statusBadgeClass,
+                classification
+            };
+        }
+
+        // --- 6. ROLE, AUTHENTICATION & PERMISSIONS MANAGEMENT ---
+        function handleRoleClick(targetRole) {
+            if (targetRole === 'teacher') {
+                setRole('teacher');
+                return;
+            }
+            if (!appState.isAdminAuthenticated) {
+                openLoginModal(targetRole);
+                return;
+            }
+            setRole(targetRole);
+        }
+
+        function openLoginModal(targetRole = 'admin') {
+            appState.pendingRoleAfterLogin = targetRole;
+            const errorBox = document.getElementById('login-error-box');
+            errorBox.classList.add('hidden');
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-password').type = 'password';
+            document.getElementById('toggle-pass-icon').className = 'fa-solid fa-eye';
+
+            const roleText = targetRole === 'leader' ? 'Tổ trưởng chuyên môn' : 'Ban thi đua nhà trường';
+            document.getElementById('login-target-notice').innerHTML = `
+                <i class="fa-solid fa-circle-info text-edu-600 mt-0.5"></i>
+                <span>Bạn đang yêu cầu truy cập chế độ <strong>${roleText}</strong>. Vui lòng nhập tài khoản quản trị để xác thực.</span>
+            `;
+
+            const modal = document.getElementById('login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('login-username').focus(), 50);
+        }
+
+        function closeLoginModal() {
+            appState.pendingRoleAfterLogin = null;
+            const modal = document.getElementById('login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('login-password');
+            const icon = document.getElementById('toggle-pass-icon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                passInput.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        function submitAdminLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                appState.isAdminAuthenticated = true;
+                sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
+
+                const targetRole = appState.pendingRoleAfterLogin || 'admin';
+                closeLoginModal();
+                setRole(targetRole);
+                showToast('Đăng nhập quản trị thành công! Đã mở khóa quyền Tổ trưởng & Ban thi đua.', 'success');
+            } else {
+                const errorBox = document.getElementById('login-error-box');
+                const errorText = document.getElementById('login-error-text');
+                errorText.textContent = 'Sai tên đăng nhập hoặc mật khẩu quản trị! Vui lòng kiểm tra lại.';
+                errorBox.classList.remove('hidden');
+                document.getElementById('login-password').focus();
+            }
+        }
+
+        function logoutAdmin() {
+            appState.isAdminAuthenticated = false;
+            sessionStorage.removeItem(SESSION_AUTH_KEY);
+            setRole('teacher');
+            showToast('Đã đăng xuất quản trị. Hệ thống trở về chế độ Giáo viên tự chấm.', 'info');
+        }
+
+        function setRole(newRole) {
+            if ((newRole === 'leader' || newRole === 'admin') && !appState.isAdminAuthenticated) {
+                openLoginModal(newRole);
+                return;
+            }
+
+            appState.role = newRole;
+            
+            if (newRole === 'leader') {
+                appState.filterDept = appState.selectedLeaderDept;
+                document.getElementById('filter-dept').value = appState.selectedLeaderDept;
+            }
+
+            saveState(false);
+            updateRoleUI();
+            renderMonthlyView();
+        }
+
+        function onLeaderDeptChange(dept) {
+            appState.selectedLeaderDept = dept;
+            appState.filterDept = dept;
+            document.getElementById('filter-dept').value = dept;
+            saveState(false);
+            renderMonthlyView();
+        }
+
+        function updateRoleUI() {
+            ['teacher', 'leader', 'admin'].forEach(r => {
+                const btn = document.getElementById(`btn-role-${r}`);
+                if (r === appState.role) {
+                    btn.className = 'role-btn px-2.5 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 bg-[#facc15] text-[#08225e] shadow-sm';
+                } else {
+                    btn.className = 'role-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 text-blue-100 hover:bg-white/10';
+                }
+            });
+
+            const lockLeader = document.getElementById('icon-lock-leader');
+            const lockAdmin = document.getElementById('icon-lock-admin');
+            if (appState.isAdminAuthenticated) {
+                lockLeader.classList.add('hidden');
+                lockAdmin.classList.add('hidden');
+            } else {
+                lockLeader.classList.remove('hidden');
+                lockAdmin.classList.remove('hidden');
+            }
+
+            const authControls = document.getElementById('auth-header-controls');
+            if (appState.isAdminAuthenticated) {
+                authControls.innerHTML = `
+                    <span class="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-[11px] font-semibold">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        <span>Đã xác thực (${ADMIN_CREDENTIALS.username})</span>
+                    </span>
+                    <button type="button" onclick="logoutAdmin()" title="Đăng xuất quản trị"
+                        class="px-2.5 py-1.5 rounded-md bg-rose-500/85 hover:bg-rose-600 text-white text-xs font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Đăng xuất</span>
+                    </button>
+                `;
+            } else {
+                authControls.innerHTML = `
+                    <button type="button" onclick="openLoginModal('admin')"
+                        class="px-2.5 py-1.5 rounded-md bg-white/15 hover:bg-white/25 text-[#fde047] border border-[#facc15]/40 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Đăng nhập Quản trị</span>
+                    </button>
+                `;
+            }
+
+            const addStaffBtn = document.getElementById('btn-add-staff');
+            const importStaffBtn = document.getElementById('btn-import-staff-excel');
+            if (appState.isAdminAuthenticated && appState.role === 'admin') {
+                addStaffBtn.classList.remove('hidden');
+                if (importStaffBtn) importStaffBtn.classList.remove('hidden');
+            } else {
+                addStaffBtn.classList.add('hidden');
+                if (importStaffBtn) importStaffBtn.classList.add('hidden');
+            }
+
+            const contextBar = document.getElementById('role-context-bar');
+            if (appState.role === 'teacher') {
+                contextBar.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-2 text-blue-100">
+                        <span class="px-2 py-0.5 rounded bg-blue-500/30 border border-blue-400/40 text-blue-100 font-semibold">
+                            <i class="fa-solid fa-pen-to-square mr-1"></i>Chế độ Giáo viên tự chấm (Mở tự do)
+                        </span>
+                        <span class="text-blue-200">Giáo viên nhập trực tiếp điểm vào cột <strong>1. GV tự chấm</strong> và bấm nút <strong>Minh chứng</strong> ở dòng của mình.</span>
+                    </div>
+                    <div class="text-blue-200 italic">
+                        * Cột Tổ trưởng, Ban thi đua &amp; Quản trị chỉ mở khi đăng nhập quản trị.
+                    </div>
+                `;
+            } else if (appState.role === 'leader') {
+                const deptOptions = DEPARTMENTS.map(d => 
+                    `<option value="${d}" ${d === appState.selectedLeaderDept ? 'selected' : ''}>${d}</option>`
+                ).join('');
+                contextBar.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-2 text-blue-100">
+                        <span class="px-2 py-0.5 rounded bg-teal-500/30 border border-teal-400/40 text-teal-100 font-semibold">
+                            <i class="fa-solid fa-user-check mr-1"></i>Chế độ Tổ trưởng chuyên môn (${ADMIN_CREDENTIALS.username})
+                        </span>
+                        <label for="ctx-leader-dept" class="text-blue-200">Tổ phụ trách:</label>
+                        <select id="ctx-leader-dept" onchange="onLeaderDeptChange(this.value)"
+                            class="rounded-lg bg-[#08225e] border border-white/25 text-white px-2.5 py-1 text-xs font-semibold focus:outline-none">
+                            ${deptOptions}
+                        </select>
+                    </div>
+                    <div class="text-blue-200 italic">
+                        * Xem minh chứng và nhập điểm thẩm định vào cột "2. Tổ trưởng chấm".
+                    </div>
+                `;
+            } else {
+                contextBar.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-2 text-blue-100">
+                        <span class="px-2 py-0.5 rounded bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold">
+                            <i class="fa-solid fa-shield-halved mr-1"></i>Chế độ Ban Thi Đua (${ADMIN_CREDENTIALS.username})
+                        </span>
+                        <span class="text-blue-200">Toàn quyền chấm điểm chốt, khóa/mở khóa dòng, quản lý danh sách CB-GV và sao lưu/khôi phục dữ liệu.</span>
+                    </div>
+                    <div class="text-[#facc15] font-medium">
+                        Quyền hạn: Chốt &amp; Khóa điểm • Sửa/Xóa CB-GV • Khôi phục dữ liệu
+                    </div>
+                `;
+            }
+        }
+
+        // --- 7. INITIALIZE DROPDOWNS & TABS ---
+        function initSelectOptions() {
+            const monthSelect = document.getElementById('filter-month');
+            monthSelect.innerHTML = MONTHS.map(m => 
+                `<option value="${m.id}" ${m.id === appState.currentMonth ? 'selected' : ''}>${m.label}</option>`
+            ).join('');
+
+            const deptOptionsHTML = `<option value="ALL">Tất cả 7 Tổ chuyên môn / VP</option>` + 
+                DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+            
+            document.getElementById('filter-dept').innerHTML = deptOptionsHTML;
+            document.getElementById('annual-dept-filter').innerHTML = deptOptionsHTML;
+            document.getElementById('staff-dept').innerHTML = DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            ['monthly', 'annual', 'rules'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-edu-600 text-white shadow-sm';
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100';
+                }
+            });
+
+            if (tabName === 'annual') {
+                renderAnnualSummary();
+            } else if (tabName === 'monthly') {
+                renderMonthlyView();
+            }
+        }
+
+        function onFilterChange() {
+            appState.currentMonth = document.getElementById('filter-month').value;
+            appState.filterDept = document.getElementById('filter-dept').value;
+            appState.filterStatus = document.getElementById('filter-status').value;
+            appState.searchQuery = document.getElementById('filter-search').value.trim().toLowerCase();
+
+            const clearBtn = document.getElementById('btn-clear-search');
+            if (appState.searchQuery) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+
+            saveState(true);
+            renderMonthlyView();
+        }
+
+        function clearSearch() {
+            document.getElementById('filter-search').value = '';
+            onFilterChange();
+        }
+
+        function getFilteredStaff() {
+            return appState.staff.filter(person => {
+                if (appState.filterDept !== 'ALL' && person.dept !== appState.filterDept) {
+                    return false;
+                }
+                if (appState.searchQuery) {
+                    const matchName = person.name.toLowerCase().includes(appState.searchQuery);
+                    const matchTitle = (person.title || '').toLowerCase().includes(appState.searchQuery);
+                    if (!matchName && !matchTitle) return false;
+                }
+                if (appState.filterStatus !== 'ALL') {
+                    const rec = getRecord(person.id, appState.currentMonth);
+                    const evalInfo = getEffectiveEvaluation(rec);
+                    const hasEv = Boolean((rec.evidenceNote && rec.evidenceNote.trim()) || (rec.evidenceLink && rec.evidenceLink.trim()));
+
+                    if (appState.filterStatus === 'HAS_EVIDENCE' && !hasEv) return false;
+                    if (appState.filterStatus === 'NO_EVIDENCE' && hasEv) return false;
+                    if (appState.filterStatus === 'LOCKED' && evalInfo.statusCode !== 'LOCKED') return false;
+                    if (appState.filterStatus === 'PENDING' && evalInfo.statusCode === 'LOCKED') return false;
+                    if (['XS', 'TOT', 'HT', 'KHT'].includes(appState.filterStatus) && evalInfo.classification.code !== appState.filterStatus) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+        }
+
+        // --- 8. RENDER MONTHLY EVALUATION VIEW ---
+        function renderMonthlyView() {
+            const monthObj = MONTHS.find(m => m.id === appState.currentMonth) || MONTHS[0];
+            document.getElementById('table-month-badge').textContent = monthObj.label;
+            document.getElementById('ranking-month-label').textContent = monthObj.label;
+
+            const filteredList = getFilteredStaff();
+            renderKPIs(filteredList);
+            renderBulkBanner();
+            renderEvaluationTable(filteredList);
+            renderMonthlyLeaderboard();
+        }
+
+        function renderBulkBanner() {
+            const banner = document.getElementById('bulk-action-banner');
+            const btnText = document.getElementById('btn-bulk-approve-text');
+            const desc = document.getElementById('bulk-banner-desc');
+            const lockBtn = document.getElementById('btn-bulk-lock');
+
+            if (appState.isAdminAuthenticated && appState.role === 'leader') {
+                banner.classList.remove('hidden');
+                lockBtn.classList.add('hidden');
+                btnText.textContent = 'Thẩm định nhanh theo điểm GV tự chấm';
+                desc.textContent = `Áp dụng cho các thành viên thuộc ${appState.selectedLeaderDept} đã có điểm tự chấm (chưa bị Ban thi đua khóa).`;
+            } else if (appState.isAdminAuthenticated && appState.role === 'admin') {
+                banner.classList.remove('hidden');
+                lockBtn.classList.remove('hidden');
+                btnText.textContent = 'Chốt nhanh điểm từ Tổ trưởng / GV';
+                desc.textContent = 'Tự động điền điểm chốt Ban thi đua theo điểm Tổ trưởng (hoặc điểm GV tự chấm) cho danh sách đang hiển thị.';
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function renderKPIs(list) {
+            const total = list.length;
+            let countXS = 0, countTot = 0, countHT = 0, countKHT = 0, countUnrated = 0;
+
+            list.forEach(p => {
+                const rec = getRecord(p.id, appState.currentMonth);
+                const { classification } = getEffectiveEvaluation(rec);
+                if (classification.code === 'XS') countXS++;
+                else if (classification.code === 'TOT') countTot++;
+                else if (classification.code === 'HT') countHT++;
+                else if (classification.code === 'KHT') countKHT++;
+                else countUnrated++;
+            });
+
+            const pct = (n) => total > 0 ? Math.round((n / total) * 100) : 0;
+
+            document.getElementById('kpi-container').innerHTML = `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500">Tổng CB-GV-NV</p>
+                        <p class="text-2xl font-extrabold text-slate-800 mt-1">${total}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Chưa chấm: ${countUnrated}</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-edu-50 text-edu-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200/80 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-emerald-700">HT Xuất sắc (≥90)</p>
+                        <p class="text-2xl font-extrabold text-emerald-700 mt-1">${countXS}</p>
+                        <p class="text-[11px] text-emerald-600 font-medium mt-0.5">Tỷ lệ: ${pct(countXS)}%</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200/80 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-blue-700">HT Tốt (70 - &lt;90)</p>
+                        <p class="text-2xl font-extrabold text-blue-700 mt-1">${countTot}</p>
+                        <p class="text-[11px] text-blue-600 font-medium mt-0.5">Tỷ lệ: ${pct(countTot)}%</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-thumbs-up"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200/80 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-amber-700">Hoàn thành (50 - &lt;70)</p>
+                        <p class="text-2xl font-extrabold text-amber-700 mt-1">${countHT}</p>
+                        <p class="text-[11px] text-amber-600 font-medium mt-0.5">Tỷ lệ: ${pct(countHT)}%</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-rose-200/80 flex items-center justify-between col-span-2 sm:col-span-1">
+                    <div>
+                        <p class="text-xs font-semibold text-rose-700">Không HT (&lt;50)</p>
+                        <p class="text-2xl font-extrabold text-rose-700 mt-1">${countKHT}</p>
+                        <p class="text-[11px] text-rose-600 font-medium mt-0.5">Tỷ lệ: ${pct(countKHT)}%</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEvaluationTable(list) {
+            const tbody = document.getElementById('evaluation-tbody');
+            const emptyState = document.getElementById('empty-state');
+            const isAdminMode = appState.isAdminAuthenticated && appState.role === 'admin';
+
+            document.querySelectorAll('.admin-col').forEach(el => {
+                if (isAdminMode) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = list.map((person, index) => {
+                const rec = getRecord(person.id, appState.currentMonth);
+                const evalInfo = getEffectiveEvaluation(rec);
+                const isRowLocked = evalInfo.isRowLocked;
+                const isLeaderApproved = evalInfo.statusCode === 'LEADER_APPROVED';
+
+                const isMyDept = appState.isAdminAuthenticated && appState.role === 'leader' && appState.selectedLeaderDept === person.dept;
+
+                const canEditSelf = isAdminMode || (appState.role === 'teacher' && !isRowLocked && !isLeaderApproved);
+                const canEditLeader = isAdminMode || (isMyDept && !isRowLocked);
+                const canEditAdmin = isAdminMode;
+
+                const hasEvidence = Boolean((rec.evidenceNote && rec.evidenceNote.trim()) || (rec.evidenceLink && rec.evidenceLink.trim()));
+                const hasLink = Boolean(rec.evidenceLink && rec.evidenceLink.trim());
+
+                const rowHighlight = isRowLocked ? 'bg-slate-50/70' : 'hover:bg-slate-50/90';
+
+                return `
+                    <tr class="${rowHighlight} transition-colors">
+                        <!-- STT -->
+                        <td class="py-3 px-3 text-center font-semibold text-slate-500 text-xs">${index + 1}</td>
+
+                        <!-- Name & Dept -->
+                        <td class="py-3 px-4">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-800">${escapeHTML(person.name)}</span>
+                                ${isRowLocked ? '<i class="fa-solid fa-lock text-[11px] text-rose-500" title="Dòng điểm đã bị Ban thi đua khóa"></i>' : ''}
+                            </div>
+                            <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                                <span class="font-medium text-edu-700">${escapeHTML(person.dept)}</span>
+                                ${person.title ? `<span>• ${escapeHTML(person.title)}</span>` : ''}
+                            </div>
+                        </td>
+
+                        <!-- Column 1: GV tự chấm -->
+                        <td class="py-3 px-3 text-center bg-blue-50/30 border-x border-slate-200/60">
+                            <div class="inline-flex items-center justify-center relative">
+                                <input type="number" min="0" max="100" step="0.5"
+                                    value="${rec.selfScore !== null && rec.selfScore !== '' ? rec.selfScore : ''}"
+                                    placeholder="--"
+                                    ${canEditSelf ? '' : 'disabled'}
+                                    onchange="updateScore('${person.id}', 'selfScore', this.value)"
+                                    class="w-20 text-center font-bold text-sm rounded-xl border px-2 py-1.5 transition
+                                    ${canEditSelf 
+                                        ? 'bg-white border-blue-300 text-edu-800 focus:border-edu-600 focus:ring-2 focus:ring-edu-500/20' 
+                                        : 'bg-slate-100/80 border-slate-200 text-slate-500 cursor-not-allowed'}">
+                            </div>
+                        </td>
+
+                        <!-- Column 1.5: Minh chứng -->
+                        <td class="py-3 px-3 text-center">
+                            <div class="flex flex-col items-center gap-1">
+                                <button type="button" onclick="openEvidenceModal('${person.id}')"
+                                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1.5 border
+                                    ${hasEvidence 
+                                        ? 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100' 
+                                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                                    <i class="fa-solid ${hasEvidence ? 'fa-file-circle-check text-teal-600' : 'fa-file-circle-plus text-slate-400'}"></i>
+                                    <span>${hasEvidence ? 'Đã nộp MC' : 'Minh chứng'}</span>
+                                    ${hasLink ? '<i class="fa-solid fa-link text-[10px] text-edu-600" title="Có đường dẫn đính kèm"></i>' : ''}
+                                </button>
+                                ${hasEvidence ? `<span class="text-[10px] text-slate-500 max-w-[130px] truncate" title="${escapeHTML(rec.evidenceNote)}">${escapeHTML(rec.evidenceNote)}</span>` : ''}
+                            </div>
+                        </td>
+
+                        <!-- Column 2: Tổ trưởng chấm -->
+                        <td class="py-3 px-3 text-center bg-teal-50/25 border-x border-slate-200/60">
+                            <input type="number" min="0" max="100" step="0.5"
+                                value="${rec.leaderScore !== null && rec.leaderScore !== '' ? rec.leaderScore : ''}"
+                                placeholder="--"
+                                ${canEditLeader ? '' : 'disabled'}
+                                onchange="updateScore('${person.id}', 'leaderScore', this.value)"
+                                class="w-20 text-center font-bold text-sm rounded-xl border px-2 py-1.5 transition
+                                ${canEditLeader 
+                                    ? 'bg-white border-teal-300 text-teal-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20' 
+                                    : 'bg-slate-100/80 border-slate-200 text-slate-500 cursor-not-allowed'}">
+                        </td>
+
+                        <!-- Column 3: Ban thi đua chấm -->
+                        <td class="py-3 px-3 text-center bg-amber-50/25 border-r border-slate-200/60">
+                            <input type="number" min="0" max="100" step="0.5"
+                                value="${rec.adminScore !== null && rec.adminScore !== '' ? rec.adminScore : ''}"
+                                placeholder="--"
+                                ${canEditAdmin ? '' : 'disabled'}
+                                onchange="updateScore('${person.id}', 'adminScore', this.value)"
+                                class="w-20 text-center font-bold text-sm rounded-xl border px-2 py-1.5 transition
+                                ${canEditAdmin 
+                                    ? 'bg-white border-amber-300 text-amber-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20' 
+                                    : 'bg-slate-100/80 border-slate-200 text-slate-500 cursor-not-allowed'}">
+                        </td>
+
+                        <!-- Column 4: Điểm chốt & Xếp loại -->
+                        <td class="py-3 px-4 text-center">
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-base font-extrabold text-slate-800">
+                                        ${evalInfo.score !== null ? evalInfo.score : '--'}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${evalInfo.statusBadgeClass}">
+                                        ${evalInfo.isRowLocked ? '<i class="fa-solid fa-lock mr-0.5"></i>' : ''}${evalInfo.statusLabel}
+                                    </span>
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${evalInfo.classification.badgeClass}">
+                                    ${evalInfo.classification.label}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Admin Actions -->
+                        <td class="py-3 px-3 text-center admin-col ${isAdminMode ? '' : 'hidden'}">
+                            <div class="flex items-center justify-center gap-1">
+                                <button type="button" onclick="toggleRowLock('${person.id}')" 
+                                    title="${isRowLocked ? 'Mở khóa dòng để cho phép chỉnh sửa' : 'Khóa dòng điểm này'}"
+                                    class="p-1.5 rounded-lg transition ${isRowLocked ? 'text-rose-600 bg-rose-50 hover:bg-rose-100' : 'text-slate-500 hover:text-amber-600 hover:bg-amber-50'}">
+                                    <i class="fa-solid ${isRowLocked ? 'fa-lock' : 'fa-lock-open'}"></i>
+                                </button>
+                                <button type="button" onclick="openStaffModal('${person.id}')" title="Sửa thông tin"
+                                    class="p-1.5 rounded-lg text-slate-500 hover:text-edu-600 hover:bg-edu-50 transition">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" onclick="deleteStaff('${person.id}')" title="Xóa khỏi danh sách"
+                                    class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateScore(staffId, field, rawValue) {
+            const rec = getRecord(staffId, appState.currentMonth);
+            const evalBefore = getEffectiveEvaluation(rec);
+            const isAdminMode = appState.isAdminAuthenticated && appState.role === 'admin';
+
+            if (field === 'selfScore') {
+                if (!isAdminMode && (evalBefore.isRowLocked || evalBefore.statusCode === 'LEADER_APPROVED')) {
+                    showToast('Điểm tháng này đã được Tổ trưởng/Ban thi đua duyệt hoặc khóa, không thể sửa!', 'warning');
+                    renderMonthlyView();
+                    return;
+                }
+            } else if (field === 'leaderScore') {
+                if (!appState.isAdminAuthenticated) {
+                    showToast('Bạn cần đăng nhập tài khoản quản trị để chấm điểm Tổ trưởng!', 'error');
+                    renderMonthlyView();
+                    return;
+                }
+                if (!isAdminMode && evalBefore.isRowLocked) {
+                    showToast('Ban thi đua đã khóa điểm tháng này!', 'warning');
+                    renderMonthlyView();
+                    return;
+                }
+            } else if (field === 'adminScore') {
+                if (!isAdminMode) {
+                    showToast('Chỉ Ban thi đua (đã đăng nhập) mới được nhập điểm chốt!', 'error');
+                    renderMonthlyView();
+                    return;
+                }
+            }
+
+            if (rawValue === '' || rawValue === null) {
+                rec[field] = null;
+                if (field === 'adminScore') {
+                    rec.isLocked = false;
+                }
+            } else {
+                let num = parseFloat(rawValue);
+                if (isNaN(num)) num = 0;
+                if (num < 0) num = 0;
+                if (num > 100) num = 100;
+                rec[field] = num;
+                if (field === 'adminScore') {
+                    rec.isLocked = true;
+                }
+            }
+
+            saveState(true);
+            renderMonthlyView();
+            showToast('Đã cập nhật & đồng bộ điểm thi đua!', 'success');
+        }
+
+        function toggleRowLock(staffId) {
+            if (!(appState.isAdminAuthenticated && appState.role === 'admin')) {
+                showToast('Chỉ Ban thi đua mới có quyền khóa/mở khóa dòng điểm!', 'warning');
+                return;
+            }
+            const rec = getRecord(staffId, appState.currentMonth);
+            const currentlyLocked = Boolean(rec.isLocked) || (rec.adminScore !== null && rec.adminScore !== '');
+            
+            if (currentlyLocked) {
+                rec.isLocked = false;
+                if (rec.adminScore !== null && rec.adminScore !== '') {
+                    rec.adminScore = null;
+                }
+                showToast('Đã mở khóa dòng điểm! Giáo viên và Tổ trưởng có thể chỉnh sửa lại.', 'info');
+            } else {
+                rec.isLocked = true;
+                showToast('Đã khóa dòng điểm này!', 'success');
+            }
+
+            saveState(true);
+            renderMonthlyView();
+        }
+
+        function bulkToggleLock(lockState) {
+            if (!(appState.isAdminAuthenticated && appState.role === 'admin')) return;
+            const list = getFilteredStaff();
+            list.forEach(person => {
+                const rec = getRecord(person.id, appState.currentMonth);
+                rec.isLocked = lockState;
+            });
+            saveState(true);
+            renderMonthlyView();
+            showToast(`Đã khóa ${list.length} dòng điểm đang hiển thị!`, 'success');
+        }
+
+        function bulkCopyScores() {
+            if (!appState.isAdminAuthenticated) {
+                openLoginModal(appState.role);
+                return;
+            }
+            const list = getFilteredStaff();
+            let updatedCount = 0;
+
+            list.forEach(person => {
+                const rec = getRecord(person.id, appState.currentMonth);
+                const evalInfo = getEffectiveEvaluation(rec);
+                if (appState.role === 'leader') {
+                    if (person.dept === appState.selectedLeaderDept && !evalInfo.isRowLocked && rec.selfScore !== null && rec.selfScore !== '') {
+                        rec.leaderScore = Number(rec.selfScore);
+                        updatedCount++;
+                    }
+                } else if (appState.role === 'admin') {
+                    const candidate = (rec.leaderScore !== null && rec.leaderScore !== '') ? rec.leaderScore : rec.selfScore;
+                    if ((rec.adminScore === null || rec.adminScore === '') && candidate !== null && candidate !== '') {
+                        rec.adminScore = Number(candidate);
+                        rec.isLocked = true;
+                        updatedCount++;
+                    }
+                }
+            });
+
+            if (updatedCount > 0) {
+                saveState(true);
+                renderMonthlyView();
+                showToast(`Đã duyệt/chốt nhanh điểm cho ${updatedCount} cán bộ, giáo viên!`, 'success');
+            } else {
+                showToast('Không có hồ sơ nào cần duyệt nhanh trong danh sách hiện tại.', 'info');
+            }
+        }
+
+        function renderMonthlyLeaderboard() {
+            const container = document.getElementById('monthly-leaderboard');
+            const ranked = appState.staff
+                .map(p => {
+                    const rec = getRecord(p.id, appState.currentMonth);
+                    const evalInfo = getEffectiveEvaluation(rec);
+                    return { person: p, evalInfo };
+                })
+                .filter(item => item.evalInfo.score !== null)
+                .sort((a, b) => b.evalInfo.score - a.evalInfo.score)
+                .slice(0, 6);
+
+            if (ranked.length === 0) {
+                container.innerHTML = `<div class="col-span-3 text-xs text-slate-400 italic py-3">Chưa có dữ liệu điểm trong tháng này để xếp hạng.</div>`;
+                return;
+            }
+
+            const medalColors = [
+                'bg-amber-100 text-amber-700 border-amber-300',
+                'bg-slate-200 text-slate-700 border-slate-300',
+                'bg-orange-100 text-orange-700 border-orange-300'
+            ];
+
+            container.innerHTML = ranked.map((item, idx) => {
+                const badgeStyle = idx < 3 ? medalColors[idx] : 'bg-edu-50 text-edu-700 border-edu-200';
+                return `
+                    <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/50 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-lg border font-extrabold text-xs flex items-center justify-center shrink-0 ${badgeStyle}">
+                                #${idx + 1}
+                            </div>
+                            <div class="truncate">
+                                <div class="font-bold text-xs text-slate-800 truncate">${escapeHTML(item.person.name)}</div>
+                                <div class="text-[11px] text-slate-500 truncate">${escapeHTML(item.person.dept)}</div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-sm font-extrabold text-edu-700">${item.evalInfo.score} đ</div>
+                            <div class="text-[10px] font-semibold text-slate-500">${item.evalInfo.classification.short}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- 9. EVIDENCE MODAL LOGIC ---
+        function openEvidenceModal(staffId) {
+            const person = appState.staff.find(s => s.id === staffId);
+            if (!person) return;
+
+            const rec = getRecord(staffId, appState.currentMonth);
+            const evalInfo = getEffectiveEvaluation(rec);
+            const monthObj = MONTHS.find(m => m.id === appState.currentMonth);
+
+            document.getElementById('ev-staff-id').value = staffId;
+            document.getElementById('ev-modal-subtitle').textContent = `${person.name} (${person.dept}) • ${monthObj ? monthObj.label : ''}`;
+
+            document.getElementById('ev-preview-self').textContent = rec.selfScore !== null && rec.selfScore !== '' ? `${rec.selfScore} điểm` : 'Chưa chấm';
+            document.getElementById('ev-preview-leader').textContent = rec.leaderScore !== null && rec.leaderScore !== '' ? `${rec.leaderScore} điểm` : 'Chưa chấm';
+            document.getElementById('ev-preview-admin').textContent = rec.adminScore !== null && rec.adminScore !== '' ? `${rec.adminScore} điểm` : 'Chưa chốt';
+
+            const noteInput = document.getElementById('ev-note');
+            const linkInput = document.getElementById('ev-link');
+            noteInput.value = rec.evidenceNote || '';
+            linkInput.value = rec.evidenceLink || '';
+
+            const openLinkBtn = document.getElementById('ev-open-link-btn');
+            if (rec.evidenceLink && rec.evidenceLink.trim()) {
+                openLinkBtn.href = rec.evidenceLink.trim();
+                openLinkBtn.classList.remove('hidden');
+                openLinkBtn.classList.add('inline-flex');
+            } else {
+                openLinkBtn.classList.add('hidden');
+                openLinkBtn.classList.remove('inline-flex');
+            }
+
+            document.getElementById('ev-updated-text').textContent = rec.updatedAt 
+                ? `Cập nhật lần cuối: ${rec.updatedAt}` 
+                : 'Chưa có thông tin minh chứng';
+
+            const isAdminMode = appState.isAdminAuthenticated && appState.role === 'admin';
+            const isLockedForTeacher = evalInfo.isRowLocked || evalInfo.statusCode === 'LEADER_APPROVED';
+            const canEditEvidence = isAdminMode || (appState.role === 'teacher' && !isLockedForTeacher);
+
+            const lockBanner = document.getElementById('ev-lock-warning');
+            const saveBtn = document.getElementById('ev-save-btn');
+
+            if (canEditEvidence) {
+                noteInput.disabled = false;
+                linkInput.disabled = false;
+                lockBanner.classList.add('hidden');
+                saveBtn.classList.remove('hidden');
+            } else {
+                noteInput.disabled = true;
+                linkInput.disabled = true;
+                saveBtn.classList.add('hidden');
+                if (appState.role === 'teacher' && isLockedForTeacher) {
+                    lockBanner.classList.remove('hidden');
+                } else {
+                    lockBanner.classList.add('hidden');
+                }
+            }
+
+            const modal = document.getElementById('evidence-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEvidenceModal() {
+            const modal = document.getElementById('evidence-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveEvidence(e) {
+            e.preventDefault();
+            const staffId = document.getElementById('ev-staff-id').value;
+            const note = document.getElementById('ev-note').value.trim();
+            const link = document.getElementById('ev-link').value.trim();
+
+            const rec = getRecord(staffId, appState.currentMonth);
+            rec.evidenceNote = note;
+            rec.evidenceLink = link;
+
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            rec.updatedAt = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+            saveState(true);
+            closeEvidenceModal();
+            renderMonthlyView();
+            showToast('Đã lưu & đồng bộ minh chứng thi đua thành công!', 'success');
+        }
+
+        // --- 10. ANNUAL SUMMARY VIEW ---
+        function renderAnnualSummary() {
+            const deptFilter = document.getElementById('annual-dept-filter').value;
+            const filteredStaff = appState.staff.filter(s => deptFilter === 'ALL' || s.dept === deptFilter);
+
+            let countXS = 0, countTot = 0, countHT = 0, countKHT = 0;
+
+            const rowsHTML = filteredStaff.map((person, idx) => {
+                let sum = 0;
+                let countMonths = 0;
+
+                const monthCells = MONTHS.map(m => {
+                    const rec = getRecord(person.id, m.id);
+                    const hasAdmin = rec.adminScore !== null && rec.adminScore !== '' && !isNaN(rec.adminScore);
+                    const evalInfo = getEffectiveEvaluation(rec);
+
+                    if (evalInfo.score !== null) {
+                        sum += evalInfo.score;
+                        countMonths++;
+                    }
+
+                    if (evalInfo.score === null) {
+                        return `<td class="py-2.5 px-2 text-center text-slate-300">-</td>`;
+                    }
+                    return `
+                        <td class="py-2.5 px-2 text-center font-semibold ${hasAdmin ? 'text-slate-800' : 'text-slate-400 italic'}" title="${hasAdmin ? 'Điểm đã chốt' : 'Điểm tạm tính (chưa chốt)'}">
+                            ${evalInfo.score}
+                        </td>
+                    `;
+                }).join('');
+
+                const avg = countMonths > 0 ? Math.round((sum / countMonths) * 10) / 10 : null;
+                const cls = classifyScore(avg);
+
+                if (cls.code === 'XS') countXS++;
+                else if (cls.code === 'TOT') countTot++;
+                else if (cls.code === 'HT') countHT++;
+                else if (cls.code === 'KHT') countKHT++;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 text-center font-semibold text-slate-500 sticky left-0 bg-white">${idx + 1}</td>
+                        <td class="py-2.5 px-4 sticky left-10 bg-white border-r border-slate-200">
+                            <div class="font-bold text-slate-800">${escapeHTML(person.name)}</div>
+                            <div class="text-[11px] text-slate-500">${escapeHTML(person.dept)}</div>
+                        </td>
+                        ${monthCells}
+                        <td class="py-2.5 px-3 text-center font-extrabold text-sm text-edu-800 bg-edu-50/50 border-l border-slate-200">
+                            ${avg !== null ? avg.toFixed(1) : '--'}
+                        </td>
+                        <td class="py-2.5 px-4 text-center bg-edu-50/50">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${cls.badgeClass}">
+                                ${cls.label}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('annual-tbody').innerHTML = rowsHTML;
+
+            document.getElementById('annual-kpi-container').innerHTML = `
+                <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-xs">
+                    <div class="text-xs font-semibold text-emerald-700">Cả năm: HT Xuất sắc</div>
+                    <div class="text-2xl font-extrabold text-emerald-700 mt-1">${countXS} <span class="text-xs font-normal text-slate-500">viên chức</span></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-blue-200 shadow-xs">
+                    <div class="text-xs font-semibold text-blue-700">Cả năm: HT Tốt</div>
+                    <div class="text-2xl font-extrabold text-blue-700 mt-1">${countTot} <span class="text-xs font-normal text-slate-500">viên chức</span></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-xs">
+                    <div class="text-xs font-semibold text-amber-700">Cả năm: Hoàn thành</div>
+                    <div class="text-2xl font-extrabold text-amber-700 mt-1">${countHT} <span class="text-xs font-normal text-slate-500">viên chức</span></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-xs">
+                    <div class="text-xs font-semibold text-rose-700">Cả năm: Không HT</div>
+                    <div class="text-2xl font-extrabold text-rose-700 mt-1">${countKHT} <span class="text-xs font-normal text-slate-500">viên chức</span></div>
+                </div>
+            `;
+        }
+
+        // --- 11. STAFF MANAGEMENT & BULK EXCEL UPLOAD (ADMIN) ---
+        let parsedBulkStaffList = [];
+
+        function switchStaffModalMode(mode) {
+            const singlePanel = document.getElementById('staff-single-panel');
+            const bulkPanel = document.getElementById('staff-bulk-panel');
+            const btnSingle = document.getElementById('btn-staff-mode-single');
+            const btnBulk = document.getElementById('btn-staff-mode-bulk');
+            const titleEl = document.getElementById('staff-modal-title');
+
+            if (mode === 'bulk') {
+                singlePanel.classList.add('hidden');
+                bulkPanel.classList.remove('hidden');
+                btnBulk.className = 'py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-teal-700 shadow-xs';
+                btnSingle.className = 'py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+                titleEl.textContent = 'Nhập Danh Sách CB-GV Toàn Trường Từ Excel';
+            } else {
+                bulkPanel.classList.add('hidden');
+                singlePanel.classList.remove('hidden');
+                btnSingle.className = 'py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-edu-700 shadow-xs';
+                btnBulk.className = 'py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+                const editId = document.getElementById('staff-id').value;
+                titleEl.textContent = editId ? 'Cập Nhật Thông Tin Cán Bộ / Giáo Viên' : 'Thêm Cán Bộ / Giáo Viên Mới';
+            }
+        }
+
+        function openStaffModal(staffId = null, initialMode = 'single') {
+            if (!(appState.isAdminAuthenticated && appState.role === 'admin')) {
+                showToast('Vui lòng đăng nhập quyền Ban thi đua để thêm/sửa danh sách!', 'warning');
+                openLoginModal('admin');
+                return;
+            }
+            const modal = document.getElementById('staff-modal');
+            const titleEl = document.getElementById('staff-modal-title');
+            const tabsBar = document.getElementById('staff-modal-tabs');
+
+            parsedBulkStaffList = [];
+            const fileInput = document.getElementById('bulk-staff-file-input');
+            if (fileInput) fileInput.value = '';
+            document.getElementById('bulk-preview-container').classList.add('hidden');
+            document.getElementById('btn-confirm-bulk-staff').disabled = true;
+
+            if (staffId) {
+                const person = appState.staff.find(s => s.id === staffId);
+                if (!person) return;
+                tabsBar.classList.add('hidden');
+                switchStaffModalMode('single');
+                titleEl.textContent = 'Cập Nhật Thông Tin Cán Bộ / Giáo Viên';
+                document.getElementById('staff-id').value = person.id;
+                document.getElementById('staff-name').value = person.name;
+                document.getElementById('staff-dept').value = person.dept;
+                document.getElementById('staff-role-title').value = person.title || '';
+            } else {
+                tabsBar.classList.remove('hidden');
+                document.getElementById('staff-id').value = '';
+                document.getElementById('staff-name').value = '';
+                document.getElementById('staff-dept').value = DEPARTMENTS[0];
+                document.getElementById('staff-role-title').value = '';
+                switchStaffModalMode(initialMode);
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function normalizeDepartmentName(rawDept) {
+            if (!rawDept) return DEPARTMENTS[0];
+            const cleaned = String(rawDept).trim();
+            const lower = cleaned.toLowerCase();
+
+            const exact = DEPARTMENTS.find(d => d.toLowerCase() === lower);
+            if (exact) return exact;
+
+            if (lower.includes('toán') || lower.includes('tin')) return 'Tổ Toán - Tin';
+            if (lower.includes('tiếng anh') || lower.includes('ngoại ngữ') || lower === 'anh') return 'Tổ Ngoại Ngữ';
+            if (lower.includes('tự nhiên') || lower.includes('khtn') || lower.includes('lý') || lower.includes('hóa') || lower.includes('sinh')) return 'Tổ Khoa học Tự nhiên';
+            if (lower.includes('văn phòng') || lower.includes('kế toán') || lower.includes('thư viện') || lower.includes('thiết bị') || lower.includes('y tế') || lower.includes('bảo vệ')) return 'Tổ Văn phòng';
+            if (lower.includes('văn') || lower.includes('ngữ văn') || lower.includes('gdcd')) return 'Tổ Văn - GDCD';
+            if (lower.includes('xã hội') || lower.includes('khxh') || lower.includes('sử') || lower.includes('địa')) return 'Tổ Khoa học Xã hội';
+            if (lower.includes('năng khiếu') || lower.includes('thể chất') || lower.includes('gdtc') || lower.includes('nhạc') || lower.includes('mỹ thuật') || lower.includes('nghệ thuật')) return 'Tổ Năng Khiếu';
+
+            return cleaned;
+        }
+
+        function downloadStaffTemplateExcel() {
+            const sampleRows = [
+                ['STT', 'Họ và tên', 'Tổ chuyên môn', 'Chức vụ / Môn giảng dạy'],
+                [1, 'Nguyễn Văn A', 'Tổ Toán - Tin', 'Tổ trưởng • GV Toán'],
+                [2, 'Trần Thị B', 'Tổ Văn - GDCD', 'GV Ngữ văn'],
+                [3, 'Lê Văn C', 'Tổ Ngoại Ngữ', 'GV Ngoại ngữ'],
+                [4, 'Phạm Thị D', 'Tổ Khoa học Tự nhiên', 'GV Vật lí - KHTN'],
+                [5, 'Hoàng Văn E', 'Tổ Khoa học Xã hội', 'GV Lịch sử - Địa lí'],
+                [6, 'Đỗ Thị F', 'Tổ Năng Khiếu', 'GV GDTC'],
+                [7, 'Vũ Văn G', 'Tổ Văn phòng', 'Kế toán']
+            ];
+
+            if (typeof XLSX !== 'undefined') {
+                const ws = XLSX.utils.aoa_to_sheet(sampleRows);
+                ws['!cols'] = [{ wch: 6 }, { wch: 25 }, { wch: 24 }, { wch: 26 }];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'DanhSach_CBGV');
+                XLSX.writeFile(wb, 'Mau_Danh_Sach_CBGV_THCS_PhanBoiChau.xlsx');
+                showToast('Đã tải file Excel mẫu danh sách CB-GV về máy!', 'success');
+            } else {
+                const csv = '\uFEFF' + sampleRows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+                downloadFile(csv, 'Mau_Danh_Sach_CBGV_THCS_PhanBoiChau.csv', 'text/csv;charset=utf-8;');
+                showToast('Đã tải file mẫu CSV về máy!', 'success');
+            }
+        }
+
+        function handleBulkStaffFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let rows = [];
+                    if (typeof XLSX !== 'undefined') {
+                        const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+                    } else {
+                        const text = new TextDecoder('utf-8').decode(e.target.result);
+                        rows = text.split(/\r?\n/).map(line => line.split(',').map(c => c.replace(/^"|"$/g, '').trim()));
+                    }
+
+                    let headerIdx = -1;
+                    let nameCol = -1, deptCol = -1, titleCol = -1;
+
+                    for (let i = 0; i < Math.min(rows.length, 10); i++) {
+                        const row = rows[i].map(c => String(c).toLowerCase().trim());
+                        const nIdx = row.findIndex(c => (c.includes('họ') && c.includes('tên')) || c === 'họ tên' || c === 'tên');
+                        if (nIdx !== -1) {
+                            headerIdx = i;
+                            nameCol = nIdx;
+                            deptCol = row.findIndex(c => c.includes('tổ') || c.includes('bộ phận') || c.includes('đơn vị'));
+                            titleCol = row.findIndex(c => c.includes('chức vụ') || c.includes('môn') || c.includes('nhiệm vụ'));
+                            break;
+                        }
+                    }
+
+                    const startRow = headerIdx !== -1 ? headerIdx + 1 : 0;
+                    if (nameCol === -1) {
+                        const sample = rows[startRow] || [];
+                        if (!isNaN(Number(sample[0])) && String(sample[1]).trim() !== '') {
+                            nameCol = 1; deptCol = 2; titleCol = 3;
+                        } else {
+                            nameCol = 0; deptCol = 1; titleCol = 2;
+                        }
+                    }
+
+                    const extracted = [];
+                    for (let i = startRow; i < rows.length; i++) {
+                        const r = rows[i];
+                        if (!r || r.length === 0) continue;
+                        const rawName = String(r[nameCol] || '').trim();
+                        if (!rawName || rawName.toLowerCase() === 'họ và tên' || rawName.toLowerCase() === 'họ tên') continue;
+
+                        const rawDept = deptCol !== -1 ? String(r[deptCol] || '').trim() : '';
+                        const rawTitle = titleCol !== -1 ? String(r[titleCol] || '').trim() : '';
+
+                        extracted.push({
+                            name: rawName,
+                            dept: normalizeDepartmentName(rawDept),
+                            title: rawTitle
+                        });
+                    }
+
+                    if (extracted.length === 0) {
+                        showToast('Không tìm thấy dữ liệu Họ và tên hợp lệ trong file!', 'error');
+                        return;
+                    }
+
+                    parsedBulkStaffList = extracted;
+                    renderBulkStaffPreview();
+                } catch (err) {
+                    showToast('Lỗi đọc file danh sách: ' + err.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function renderBulkStaffPreview() {
+            const container = document.getElementById('bulk-preview-container');
+            const summary = document.getElementById('bulk-preview-summary');
+            const tbody = document.getElementById('bulk-preview-tbody');
+            const confirmBtn = document.getElementById('btn-confirm-bulk-staff');
+
+            summary.textContent = `Đã nhận diện ${parsedBulkStaffList.length} cán bộ, giáo viên từ file:`;
+            tbody.innerHTML = parsedBulkStaffList.map((item, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-1.5 px-2.5 text-center text-slate-500">${idx + 1}</td>
+                    <td class="py-1.5 px-2.5 font-semibold text-slate-800">${escapeHTML(item.name)}</td>
+                    <td class="py-1.5 px-2.5 text-edu-700 font-medium">${escapeHTML(item.dept)}</td>
+                    <td class="py-1.5 px-2.5 text-slate-600">${escapeHTML(item.title || '-')}</td>
+                </tr>
+            `).join('');
+
+            container.classList.remove('hidden');
+            confirmBtn.disabled = false;
+        }
+
+        function confirmBulkStaffImport() {
+            if (!(appState.isAdminAuthenticated && appState.role === 'admin')) return;
+            if (parsedBulkStaffList.length === 0) return;
+
+            const modeEl = document.querySelector('input[name="bulk-import-mode"]:checked');
+            const mode = modeEl ? modeEl.value : 'append';
+            const nowSeed = Date.now();
+
+            if (mode === 'replace') {
+                appState.staff = [];
+                appState.records = {};
+                parsedBulkStaffList.forEach((item, idx) => {
+                    const newId = `gv_${nowSeed}_${idx}`;
+                    appState.staff.push({
+                        id: newId,
+                        name: item.name,
+                        dept: item.dept,
+                        title: item.title
+                    });
+                    appState.records[newId] = {};
+                });
+                saveState(true);
+                closeStaffModal();
+                updateRoleUI();
+                renderMonthlyView();
+                if (appState.activeTab === 'annual') renderAnnualSummary();
+                showToast(`Đã thay thế và nạp mới ${parsedBulkStaffList.length} CB-GV toàn trường!`, 'success');
+            } else {
+                const existingNames = new Set(appState.staff.map(s => s.name.trim().toLowerCase()));
+                let addedCount = 0;
+                parsedBulkStaffList.forEach((item, idx) => {
+                    if (!existingNames.has(item.name.trim().toLowerCase())) {
+                        const newId = `gv_${nowSeed}_${idx}`;
+                        appState.staff.push({
+                            id: newId,
+                            name: item.name,
+                            dept: item.dept,
+                            title: item.title
+                        });
+                        appState.records[newId] = {};
+                        existingNames.add(item.name.trim().toLowerCase());
+                        addedCount++;
+                    }
+                });
+                saveState(true);
+                closeStaffModal();
+                updateRoleUI();
+                renderMonthlyView();
+                if (appState.activeTab === 'annual') renderAnnualSummary();
+                showToast(`Đã thêm ${addedCount} CB-GV mới (bỏ qua ${parsedBulkStaffList.length - addedCount} người đã có)!`, 'success');
+            }
+        }
+
+        function closeStaffModal() {
+            const modal = document.getElementById('staff-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveStaff(e) {
+            e.preventDefault();
+            const id = document.getElementById('staff-id').value;
+            const name = document.getElementById('staff-name').value.trim();
+            const dept = document.getElementById('staff-dept').value;
+            const title = document.getElementById('staff-role-title').value.trim();
+
+            if (!name) return;
+
+            if (id) {
+                const idx = appState.staff.findIndex(s => s.id === id);
+                if (idx !== -1) {
+                    appState.staff[idx] = { ...appState.staff[idx], name, dept, title };
+                }
+                showToast('Đã cập nhật & đồng bộ thông tin cán bộ/giáo viên!', 'success');
+            } else {
+                const newId = 'gv_' + Date.now();
+                appState.staff.push({ id: newId, name, dept, title });
+                appState.records[newId] = {};
+                showToast('Đã thêm & đồng bộ cán bộ/giáo viên mới!', 'success');
+            }
+
+            saveState(true);
+            closeStaffModal();
+            updateRoleUI();
+            renderMonthlyView();
+        }
+
+        function deleteStaff(staffId) {
+            if (!(appState.isAdminAuthenticated && appState.role === 'admin')) return;
+            const person = appState.staff.find(s => s.id === staffId);
+            if (!person) return;
+
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-slate-900 text-white p-3.5 rounded-xl shadow-xl border border-slate-700 text-xs space-y-2.5';
+            toast.innerHTML = `
+                <div class="font-semibold">Xác nhận xóa <span class="text-amber-400">${escapeHTML(person.name)}</span> khỏi hệ thống?</div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600" onclick="this.closest('.pointer-events-auto').remove()">Hủy</button>
+                    <button type="button" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 font-bold" onclick="confirmDeleteStaff('${staffId}'); this.closest('.pointer-events-auto').remove()">Xóa ngay</button>
+                </div>
+            `;
+            container.appendChild(toast);
+        }
+
+        function confirmDeleteStaff(staffId) {
+            appState.staff = appState.staff.filter(s => s.id !== staffId);
+            delete appState.records[staffId];
+            saveState(true);
+            updateRoleUI();
+            renderMonthlyView();
+            showToast('Đã xóa cán bộ/giáo viên khỏi danh sách.', 'info');
+        }
+
+        // --- 12. EXPORT EXCEL / CSV & JSON BACKUP / RESTORE ---
+        function exportToCSV() {
+            const list = getFilteredStaff();
+
+            const [yearStr, monthStr] = appState.currentMonth.split('-');
+            const reportTitle = `ĐÁNH GIÁ XẾP LOẠI VIÊN CHỨC THÁNG ${monthStr}/${yearStr}`;
+
+            const headers = [
+                'STT',
+                'Họ Tên',
+                'Tổ chuyên môn',
+                'Chức vụ',
+                'GV tự chấm',
+                'Nội dung minh chứng',
+                'Tổ trưởng chấm',
+                'Ban thi đua',
+                'Xếp loại',
+                'Ghi chú'
+            ];
+
+            const dataRows = list.map((p, idx) => {
+                const rec = getRecord(p.id, appState.currentMonth);
+                const evalInfo = getEffectiveEvaluation(rec);
+
+                const xepLoai = evalInfo.score !== null ? evalInfo.classification.label : '';
+                const noteParts = [];
+                if (evalInfo.score !== null) {
+                    noteParts.push(evalInfo.statusLabel);
+                }
+                if (rec.evidenceLink && rec.evidenceLink.trim()) {
+                    noteParts.push(`Link MC: ${rec.evidenceLink.trim()}`);
+                }
+
+                return [
+                    idx + 1,
+                    p.name,
+                    p.dept,
+                    p.title || '',
+                    rec.selfScore !== null && rec.selfScore !== '' ? Number(rec.selfScore) : '',
+                    rec.evidenceNote || '',
+                    rec.leaderScore !== null && rec.leaderScore !== '' ? Number(rec.leaderScore) : '',
+                    rec.adminScore !== null && rec.adminScore !== '' ? Number(rec.adminScore) : '',
+                    xepLoai,
+                    noteParts.join(' • ')
+                ];
+            });
+
+            if (typeof XLSX !== 'undefined') {
+                const titleRow = [reportTitle, '', '', '', '', '', '', '', '', ''];
+                const aoa = [titleRow, headers, ...dataRows];
+                const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+                ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 9 } }];
+
+                ws['!cols'] = [
+                    { wch: 6 },
+                    { wch: 24 },
+                    { wch: 23 },
+                    { wch: 22 },
+                    { wch: 13 },
+                    { wch: 42 },
+                    { wch: 16 },
+                    { wch: 14 },
+                    { wch: 22 },
+                    { wch: 30 }
+                ];
+
+                const wb = XLSX.utils.book_new();
+                const sheetName = `Thang_${monthStr}_${yearStr}`;
+                XLSX.utils.book_append_sheet(wb, ws, sheetName);
+                XLSX.writeFile(wb, `Danh_Gia_Xep_Loai_Vien_Chuc_Thang_${monthStr}_${yearStr}.xlsx`);
+                showToast(`Đã xuất file Excel "${reportTitle}"!`, 'success');
+                return;
+            }
+
+            const titleCsvRow = ['', '', reportTitle, '', '', '', '', '', '', '']
+                .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            const headerCsvRow = headers.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            const bodyCsvRows = dataRows.map(row =>
+                row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
+            );
+
+            const csvContent = '\uFEFF' + [titleCsvRow, headerCsvRow, ...bodyCsvRows].join('\n');
+            downloadFile(csvContent, `Danh_Gia_Xep_Loai_Vien_Chuc_Thang_${monthStr}_${yearStr}.csv`, 'text/csv;charset=utf-8;');
+            showToast(`Đã xuất báo cáo "${reportTitle}" ra file CSV!`, 'success');
+        }
+
+        function exportAnnualCSV() {
+            const deptFilter = document.getElementById('annual-dept-filter').value;
+            const list = appState.staff.filter(s => deptFilter === 'ALL' || s.dept === deptFilter);
+
+            const headers = [
+                'STT', 'Họ và tên', 'Tổ chuyên môn',
+                ...MONTHS.map(m => m.label),
+                'Điểm TB Cả Năm', 'Xếp Loại Cả Năm'
+            ];
+
+            const rows = list.map((p, idx) => {
+                let sum = 0, count = 0;
+                const monthVals = MONTHS.map(m => {
+                    const rec = getRecord(p.id, m.id);
+                    const evalInfo = getEffectiveEvaluation(rec);
+                    if (evalInfo.score !== null) {
+                        sum += evalInfo.score;
+                        count++;
+                        return evalInfo.score;
+                    }
+                    return '';
+                });
+                const avg = count > 0 ? (Math.round((sum / count) * 10) / 10).toFixed(1) : '';
+                const cls = classifyScore(avg ? Number(avg) : null);
+
+                return [
+                    idx + 1, p.name, p.dept,
+                    ...monthVals,
+                    avg, cls.label
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            downloadFile(csvContent, `TongHop_ThiDua_CaNam_2026_2027_THCS_PhanBoiChau.csv`, 'text/csv;charset=utf-8;');
+            showToast('Đã xuất bảng tổng hợp thi đua cả năm ra file CSV!', 'success');
+        }
+
+        function openDataModal() {
+            const isAdmin = appState.isAdminAuthenticated;
+            const restoreGuard = document.getElementById('restore-auth-guard');
+            if (isAdmin) {
+                restoreGuard.innerHTML = `
+                    <input type="file" id="import-json-input" accept=".json" onchange="importJSON(event)"
+                        class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                `;
+                document.getElementById('reset-confirm-box').innerHTML = `
+                    <button type="button" onclick="showResetConfirm()"
+                        class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> Đặt lại dữ liệu mẫu
+                    </button>
+                `;
+            } else {
+                restoreGuard.innerHTML = `
+                    <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-between gap-2">
+                        <span><i class="fa-solid fa-lock mr-1"></i> Yêu cầu đăng nhập Quản trị để khôi phục dữ liệu.</span>
+                        <button type="button" onclick="closeDataModal(); openLoginModal('admin');" class="px-2.5 py-1 rounded bg-edu-600 text-white font-semibold shrink-0">Đăng nhập</button>
+                    </div>
+                `;
+                document.getElementById('reset-confirm-box').innerHTML = `
+                    <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-between gap-2">
+                        <span><i class="fa-solid fa-lock mr-1"></i> Yêu cầu đăng nhập Quản trị để đặt lại dữ liệu.</span>
+                        <button type="button" onclick="closeDataModal(); openLoginModal('admin');" class="px-2.5 py-1 rounded bg-edu-600 text-white font-semibold shrink-0">Đăng nhập</button>
+                    </div>
+                `;
+            }
+            const modal = document.getElementById('data-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDataModal() {
+            const modal = document.getElementById('data-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function exportJSON() {
+            const payload = {
+                school: 'Trường THCS Phan Bội Châu',
+                year: '2026 - 2027',
+                exportedAt: new Date().toISOString(),
+                staff: appState.staff,
+                records: appState.records
+            };
+            downloadFile(JSON.stringify(payload, null, 2), `Backup_ThiDua_PhanBoiChau_2026_2027.json`, 'application/json');
+            showToast('Đã tải tệp sao lưu JSON về máy!', 'success');
+        }
+
+        function importJSON(event) {
+            if (!appState.isAdminAuthenticated) {
+                showToast('Vui lòng đăng nhập Quản trị để khôi phục dữ liệu!', 'error');
+                return;
+            }
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data.staff) || typeof data.records !== 'object') {
+                        throw new Error('Cấu trúc tệp JSON không hợp lệ.');
+                    }
+                    appState.staff = data.staff;
+                    appState.records = data.records;
+                    saveState(true);
+                    closeDataModal();
+                    updateRoleUI();
+                    renderMonthlyView();
+                    if (appState.activeTab === 'annual') renderAnnualSummary();
+                    showToast('Khôi phục & đồng bộ dữ liệu từ file JSON thành công!', 'success');
+                } catch (err) {
+                    showToast('Lỗi đọc tệp JSON: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function showResetConfirm() {
+            document.getElementById('reset-confirm-box').innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-rose-800">Bạn chắc chắn muốn đặt lại?</span>
+                    <button type="button" onclick="resetToSampleData()"
+                        class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold">Đồng ý đặt lại</button>
+                    <button type="button" onclick="openDataModal()"
+                        class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-semibold">Hủy</button>
+                </div>
+            `;
+        }
+
+        function resetToSampleData() {
+            if (!appState.isAdminAuthenticated) {
+                showToast('Vui lòng đăng nhập Quản trị để thực hiện thao tác này!', 'error');
+                return;
+            }
+            const seed = createSeedData();
+            appState.staff = seed.staff;
+            appState.records = seed.records;
+            saveState(true);
+            closeDataModal();
+            updateRoleUI();
+            renderMonthlyView();
+            if (appState.activeTab === 'annual') renderAnnualSummary();
+            showToast('Đã khôi phục & đồng bộ dữ liệu mẫu Trường THCS Phan Bội Châu!', 'success');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- 13. UTILITIES & TOAST NOTIFICATIONS ---
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-800 border-emerald-600 text-white',
+                error: 'bg-rose-800 border-rose-600 text-white',
+                warning: 'bg-amber-800 border-amber-600 text-white',
+                info: 'bg-slate-800 border-slate-600 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-300',
+                error: 'fa-circle-xmark text-rose-300',
+                warning: 'fa-triangle-exclamation text-amber-300',
+                info: 'fa-circle-info text-blue-300'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-medium transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-sm shrink-0"></i>
+                <span class="flex-1">${escapeHTML(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 200);
+            }, 3000);
+        }
+
+        // --- 14. BOOTSTRAP ON WINDOW LOAD ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initSelectOptions();
+            updateRoleUI();
+            renderMonthlyView();
+            initFirebaseSync();
+        });
+    </script>
+</body>
+</html>
